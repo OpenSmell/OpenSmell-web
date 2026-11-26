@@ -19,10 +19,11 @@ DEFAULT_OUT = ROOT / "public" / "smell-monitor" / "assembly-mono.gif"
 
 # The site's warm paper field, from app/globals.css.
 PAPER = (251, 248, 242)
+SECONDARY = (239, 232, 220)
 BORDER = (215, 205, 186)
 MID = (90, 87, 80)
 INK = (26, 26, 23)
-PALETTE = (PAPER, BORDER, MID, INK)
+PALETTE = (PAPER, SECONDARY, BORDER, MID, INK)
 COMMENT = (
     "OpenSmell v1.1 OSM-1 parametric assembly; monochrome web derivative "
     "of the gated engineering animation"
@@ -37,7 +38,15 @@ def palette_image():
     return pal
 
 
-def mono_frame(frame, width, pal):
+def palette_lut():
+    """Map inverted 8-bit grey straight to one of the five palette indices."""
+    levels = [round(0.299 * r + 0.587 * g + 0.114 * b)
+              for r, g, b in PALETTE]
+    return [min(range(len(PALETTE)), key=lambda i: abs(v - levels[i]))
+            for v in range(256)]
+
+
+def mono_frame(frame, width, pal, lut):
     rgba = frame.convert("RGBA")
     paper = Image.new("RGBA", rgba.size, PAPER + (255,))
     paper.alpha_composite(rgba)
@@ -45,8 +54,10 @@ def mono_frame(frame, width, pal):
     if rgb.width != width:
         height = max(1, round(rgb.height * width / rgb.width))
         rgb = rgb.resize((width, height), Image.Resampling.LANCZOS)
-    grey = ImageOps.autocontrast(rgb.convert("L"), cutoff=1)
-    mono = grey.quantize(palette=pal, dither=Image.Dither.NONE)
+    # The source is dark-background technical linework.  Invert it so the
+    # page gets warm paper with ink drawing, not a black rectangle.
+    grey = ImageOps.invert(ImageOps.autocontrast(rgb.convert("L"), cutoff=1))
+    mono = grey.point(lut, mode="P")
     mono.putpalette(pal.getpalette())
     return mono
 
@@ -59,6 +70,8 @@ def main():
     ap.add_argument("--width", type=int, default=640)
     ap.add_argument("--step", type=int, default=2,
                     help="keep one frame per N source frames")
+    ap.add_argument("--frame-ms", type=int, default=55)
+    ap.add_argument("--hold-ms", type=int, default=200)
     args = ap.parse_args()
 
     source = args.source.resolve()
@@ -69,18 +82,15 @@ def main():
         raise SystemExit("--step must be >= 1")
 
     pal = palette_image()
-    frames, durations = [], []
-    pending = 0
+    lut = palette_lut()
+    frames = []
     with Image.open(source) as gif:
-        total = getattr(gif, "n_frames", 1)
         for idx, frame in enumerate(ImageSequence.Iterator(gif)):
-            pending += frame.info.get("duration", 75) or 75
             if idx % args.step == 0:
-                frames.append(mono_frame(frame, args.width, pal))
-                durations.append(0)
-            if (idx + 1) % args.step == 0 or idx + 1 == total:
-                durations[-1] = pending
-                pending = 0
+                frames.append(mono_frame(frame, args.width, pal, lut))
+
+    durations = [args.frame_ms] * len(frames)
+    durations[-1] = args.hold_ms
 
     out.parent.mkdir(parents=True, exist_ok=True)
     frames[0].save(
