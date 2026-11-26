@@ -91,7 +91,7 @@ export default function SmellMonitorPage() {
               </div>
               <div className="hud-corners border border-border bg-background p-8 relative">
                 <div className="hud-corners-inner absolute inset-0 pointer-events-none" />
-                <img src="/smell-monitor.jpg" alt="Smell Monitor device" className="w-full max-w-md h-auto" />
+                <img src="/smell-monitor/assembly-mono.gif" alt="Parametric OpenSmell assembly and airflow animation" className="w-full max-w-md h-auto" />
               </div>
             </div>
           </div>
