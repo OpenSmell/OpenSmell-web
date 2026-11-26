@@ -8,7 +8,6 @@ import {
   FlaskConical, Warehouse, Wrench,
   Send, CheckCircle, UtensilsCrossed, GitBranch, Globe
 } from "lucide-react"
-import ProductConsole from "@/components/product-console"
 import { trackEvent } from "@/lib/analytics"
 import { submitSmellMonitorRequest } from "@/lib/smell-monitor-form"
 
@@ -57,24 +56,22 @@ export default function SmellMonitorPage() {
   return (
     <div className="min-h-screen bg-background text-foreground overflow-x-clip">
       <main>
-        {/* 1. WHAT IS IT — one device, eight identical slots */}
-        <section className="border-b border-border pt-28 pb-20 sm:pt-32">
+        {/* 1. WHAT IS IT — one sentence + the device */}
+        <section className="pt-32 pb-20 border-b border-border bg-grid relative">
           <span className="section-marginalia">Hardware</span>
           <div className="max-w-7xl mx-auto px-6">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
               <div>
-                <div className="coord-tag mb-4">001 // OSM-1 pilot hardware</div>
-                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight mb-5 leading-[0.95]">
-                  Read change
-                  <br />
-                  in the air.
+                <div className="coord-tag mb-3">001 // Smell Monitor</div>
+                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight mb-4 leading-[0.95]">
+                  The Smell Monitor.
                 </h1>
                 <p className="text-lg text-muted-foreground mb-4 leading-relaxed">
-                  One instrument. Eight identical OSM-1 slots. Take a clean-air baseline, then watch the pattern move —
-                  on the device or streamed to Osmograph.
+                  A small box that watches the air around your process and tells you when it changes —
+                  on its own display, or streamed to your computer.
                 </p>
-                <p className="text-muted-foreground mb-6 leading-relaxed">
-                  Plug in the array, press Measure, and the front wall tells you what is happening without a phone nearby.
+                <p className="text-muted-foreground mb-8 leading-relaxed">
+                  Plug in a sensor array, take a clean-air baseline, and it monitors continuously.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3">
                   <button
@@ -92,7 +89,10 @@ export default function SmellMonitorPage() {
                   </Link>
                 </div>
               </div>
-              <ProductConsole />
+              <div className="hud-corners border border-border bg-background p-8 relative">
+                <div className="hud-corners-inner absolute inset-0 pointer-events-none" />
+                <img src="/smell-monitor.jpg" alt="Smell Monitor device" className="w-full max-w-md h-auto" />
+              </div>
             </div>
           </div>
         </section>
