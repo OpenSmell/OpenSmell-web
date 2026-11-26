@@ -8,7 +8,7 @@ import {
   FlaskConical, Warehouse, Wrench,
   Send, CheckCircle, UtensilsCrossed, GitBranch, Globe
 } from "lucide-react"
-import AnimatedHero from "@/components/animated-hero"
+import ProductConsole from "@/components/product-console"
 import { trackEvent } from "@/lib/analytics"
 import { submitSmellMonitorRequest } from "@/lib/smell-monitor-form"
 
@@ -58,10 +58,9 @@ export default function SmellMonitorPage() {
     <div className="min-h-screen bg-background text-foreground overflow-x-clip">
       <main>
         {/* 1. WHAT IS IT — one device, eight identical slots */}
-        <section className="relative overflow-hidden border-b border-border bg-card/40 pt-28 pb-20 sm:pt-32">
-          <AnimatedHero className="opacity-80" />
-          <span className="section-marginalia relative z-10">Hardware</span>
-          <div className="relative z-10 max-w-7xl mx-auto px-6">
+        <section className="border-b border-border pt-28 pb-20 sm:pt-32">
+          <span className="section-marginalia">Hardware</span>
+          <div className="max-w-7xl mx-auto px-6">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
               <div>
                 <div className="coord-tag mb-4">001 // OSM-1 pilot hardware</div>
@@ -77,11 +76,6 @@ export default function SmellMonitorPage() {
                 <p className="text-muted-foreground mb-6 leading-relaxed">
                   Plug in the array, press Measure, and the front wall tells you what is happening without a phone nearby.
                 </p>
-                <div className="flex flex-wrap gap-2 mb-8 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-                  <span className="border border-border px-2 py-1">Inert gas path</span>
-                  <span className="border border-border px-2 py-1">Local controls</span>
-                  <span className="border border-border px-2 py-1">Signed OTA</span>
-                </div>
                 <div className="flex flex-col sm:flex-row gap-3">
                   <button
                     onClick={scrollToContact}
@@ -98,25 +92,7 @@ export default function SmellMonitorPage() {
                   </Link>
                 </div>
               </div>
-              <div className="hud-panel hud-corners relative bg-background/90 p-5 backdrop-blur-sm">
-                <div className="hud-corners-inner absolute inset-0 pointer-events-none" />
-                <div className="mb-4 flex items-center justify-between border-b border-border pb-3 font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
-                  <span>OSM-1 // enclosure</span>
-                  <span>Hover to release vapor</span>
-                </div>
-                <img
-                  src="/smell-monitor/assembly-hero.gif"
-                  alt="OpenSmell enclosure close-up with the front-wall interface"
-                  className="w-full max-w-md mx-auto h-auto"
-                />
-                <div className="mt-4 grid grid-cols-3 gap-px border-t border-border bg-border font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground">
-                  {["8 slots", "Front UI", "Pilot build"].map((label) => (
-                    <span key={label} className="bg-background px-2 py-2 text-center">
-                      {label}
-                    </span>
-                  ))}
-                </div>
-              </div>
+              <ProductConsole />
             </div>
           </div>
         </section>

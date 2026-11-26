@@ -12,7 +12,7 @@ import {
   Send,
   X,
 } from "lucide-react"
-import AnimatedHero from "@/components/animated-hero"
+import ProductConsole from "@/components/product-console"
 import DownloadOsmograph from "@/components/download-osmograph"
 import { trackEvent } from "@/lib/analytics"
 import { OSMGRAPH_RELEASE_NOTES_URL } from "@/lib/osmograph-downloads"
@@ -435,38 +435,39 @@ export default function Home() {
     <div className="min-h-screen bg-background text-foreground">
       <main>
         {/* HERO */}
-        <section className="relative overflow-hidden border-b border-border bg-card/30">
-          <AnimatedHero className="opacity-70" />
-          <div className="relative z-10 mx-auto max-w-7xl px-6 pb-16 pt-28 sm:pb-24 sm:pt-32">
+        <section className="border-b border-border">
+          <div className="mx-auto max-w-7xl px-6 pb-16 pt-28 sm:pb-24 sm:pt-32">
             <div className="grid items-center gap-12 lg:grid-cols-[1.02fr_0.98fr]">
               <div>
-                <Eyebrow>Open infrastructure for digital olfaction</Eyebrow>
+                <Eyebrow>OSM-1 · modular gas sensing</Eyebrow>
                 <h1 className="mt-5 max-w-xl text-5xl font-semibold leading-[0.98] tracking-tight sm:text-6xl">
-                  Digital smell,
+                  Smell, as a signal
                   <br />
-                  <span className="text-muted-foreground">on open hardware.</span>
+                  <span className="text-muted-foreground">you can read.</span>
                 </h1>
                 <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-                  A modular gas-sensor platform that detects chemical change in your process —
-                  open data, open firmware, and every number linked to its source.
+                  One open instrument with eight identical sensor slots. Establish a clean-air baseline,
+                  then read the change on the device or in Osmograph.
                 </p>
 
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-                  <DownloadOsmograph fullWidth />
+                  <Link href="/smell-monitor" className="btn-primary w-full sm:w-auto">
+                    Explore OSM-1
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
                   <button
                     type="button"
                     onClick={() => setPilotOpen(true)}
                     data-umami-event="hero_pilot_click"
                     className="btn-outline w-full sm:w-auto"
                   >
-                    Get the hardware
+                    Join pilot
                     <ArrowRight className="h-4 w-4" />
                   </button>
                 </div>
 
                 <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-foreground">
-                  <span>Open beta</span>
-                  <span>macOS · Windows · Linux</span>
+                  <span>Osmograph · macOS · Windows · Linux</span>
                   <a
                     href={RELEASE_NOTES}
                     target="_blank"
@@ -539,35 +540,7 @@ export default function Home() {
                 </div>
               </div>
 
-              <div>
-                <figure className="hud-panel hud-corners relative border border-border bg-card p-2">
-                  <div className="hud-corners-inner absolute inset-0 pointer-events-none" />
-                  <div className="flex items-center justify-between border-b border-border px-2 pb-2">
-                    <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
-                      Osmograph · Explore
-                    </span>
-                    <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
-                      real session data
-                    </span>
-                  </div>
-                  <Image
-                    src="/osmograph/osmograph_gallery.png"
-                    alt="Osmograph Explore screen showing six-channel fingerprints for 64 smells from 380 real recordings"
-                    width={1318}
-                    height={672}
-                    priority
-                    sizes="(min-width: 1024px) 46vw, 100vw"
-                    className="mt-2 w-full border border-border"
-                  />
-                  <figcaption className="flex items-center justify-between px-2 pt-2 font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground">
-                    <span>64 smells · 6 channels</span>
-                    <span>380 recordings</span>
-                  </figcaption>
-                </figure>
-                <p className="mt-3 text-right font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground">
-                  Hex field reacts to hover · no rig required
-                </p>
-              </div>
+              <ProductConsole />
             </div>
           </div>
         </section>

@@ -319,6 +319,55 @@
   }
 }
 
+/* OSM-1 console keys */
+.console-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 40px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.console-btn:hover,
+.console-btn[data-active="true"] {
+  background: var(--foreground);
+  color: var(--background);
+  border-color: var(--foreground);
+}
+.console-btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Nostril vapor: small, contained, and tied to sampling. */
+@keyframes vapor-lift {
+  0% { transform: translate(0, 0); opacity: 0; }
+  25% { opacity: 0.7; }
+  100% { transform: translate(var(--vapor-drift, 6px), -46px); opacity: 0; }
+}
+.vapor-origin {
+  fill: var(--foreground);
+  opacity: 0.45;
+}
+.vapor-dot {
+  fill: var(--foreground);
+  opacity: 0;
+}
+.vapor-delay-1 { animation: vapor-lift 1.8s ease-out infinite; --vapor-drift: 7px; }
+.vapor-delay-2 { animation: vapor-lift 1.8s ease-out infinite 0.35s; --vapor-drift: -6px; }
+.vapor-delay-3 { animation: vapor-lift 1.8s ease-out infinite 0.7s; --vapor-drift: 4px; }
+.vapor-delay-4 { animation: vapor-lift 1.8s ease-out infinite 1.05s; --vapor-drift: -4px; }
+@media (prefers-reduced-motion: reduce) {
+  .vapor-dot { animation: none; opacity: 0.4; }
+}
+
 /* Arc reactor pulse animation */
 @keyframes arc-pulse {
   0%, 100% { opacity: 0.4; transform: scale(1); }
