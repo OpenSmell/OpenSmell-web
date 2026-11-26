@@ -12,6 +12,7 @@ import {
   Send,
   X,
 } from "lucide-react"
+import AnimatedHero from "@/components/animated-hero"
 import DownloadOsmograph from "@/components/download-osmograph"
 import { trackEvent } from "@/lib/analytics"
 import { OSMGRAPH_RELEASE_NOTES_URL } from "@/lib/osmograph-downloads"
@@ -434,8 +435,9 @@ export default function Home() {
     <div className="min-h-screen bg-background text-foreground">
       <main>
         {/* HERO */}
-        <section className="border-b border-border">
-          <div className="mx-auto max-w-7xl px-6 pb-16 pt-28 sm:pb-24 sm:pt-32">
+        <section className="relative overflow-hidden border-b border-border bg-card/30">
+          <AnimatedHero className="opacity-70" />
+          <div className="relative z-10 mx-auto max-w-7xl px-6 pb-16 pt-28 sm:pb-24 sm:pt-32">
             <div className="grid items-center gap-12 lg:grid-cols-[1.02fr_0.98fr]">
               <div>
                 <Eyebrow>Open infrastructure for digital olfaction</Eyebrow>
@@ -538,7 +540,8 @@ export default function Home() {
               </div>
 
               <div>
-                <figure className="border border-border bg-card p-2">
+                <figure className="hud-panel hud-corners relative border border-border bg-card p-2">
+                  <div className="hud-corners-inner absolute inset-0 pointer-events-none" />
                   <div className="flex items-center justify-between border-b border-border px-2 pb-2">
                     <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
                       Osmograph · Explore
@@ -562,7 +565,7 @@ export default function Home() {
                   </figcaption>
                 </figure>
                 <p className="mt-3 text-right font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground">
-                  Playground · no rig required
+                  Hex field reacts to hover · no rig required
                 </p>
               </div>
             </div>
