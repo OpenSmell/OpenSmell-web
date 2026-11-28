@@ -128,6 +128,10 @@ export default function DownloadOsmograph({ fullWidth = false }: { fullWidth?: b
 
   return (
     <div ref={rootRef} className={`relative inline-flex ${fullWidth ? "w-full sm:w-auto" : ""}`}>
+      <div className="flex items-center gap-2 px-3 py-2 text-[11px] font-mono uppercase tracking-wider text-yellow-foreground bg-yellow-background border border-yellow-border/30 rounded-lg mb-3">
+        <span>BETA</span>
+        <span>Osmograph desktop is in beta — expect rough edges, report issues on GitHub</span>
+      </div>
       {isMobile ? (
         <button
           type="button"
