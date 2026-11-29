@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useRef, useEffect } from "react"
+import { useEffect, useRef, useState } from "react"
+import { ArrowRight, ChevronDown, Download } from "lucide-react"
 import {
   OSMGRAPH_DOWNLOADS,
   OSMGRAPH_DOWNLOAD_PAGE,
@@ -19,19 +20,12 @@ interface PlatformOption {
 }
 
 const OPTIONS: PlatformOption[] = [
-  { id: "windows", name: "Windows", spec: "64-bit · .exe", href: OSMGRAPH_DOWNLOADS.windows },
+  { id: "windows", name: "Windows", spec: ".exe · installer", href: OSMGRAPH_DOWNLOADS.windows },
   { id: "macos", name: "macOS", spec: "Apple silicon · .dmg", href: OSMGRAPH_DOWNLOADS.macos },
-  { id: "linux-deb", name: "Linux", spec: "Ubuntu · Debian · .deb", href: OSMGRAPH_DOWNLOADS["linux-deb"] },
-  { id: "linux-rpm", name: "Linux", spec: "Fedora · openSUSE · .rpm", href: OSMGRAPH_DOWNLOADS["linux-rpm"] },
+  { id: "linux-deb", name: "Linux", spec: "Debian / Ubuntu · .deb", href: OSMGRAPH_DOWNLOADS["linux-deb"] },
+  { id: "linux-rpm", name: "Linux", spec: "Fedora / openSUSE · .rpm", href: OSMGRAPH_DOWNLOADS["linux-rpm"] },
   { id: "linux-appimage", name: "Linux", spec: "Any distro · .AppImage", href: OSMGRAPH_DOWNLOADS["linux-appimage"] },
 ]
-
-function detectPlatform(): PlatformId {
-  const ua = navigator.userAgent
-  if (/Mac|iPhone|iPad/.test(ua)) return "macos"
-  if (/Win/.test(ua)) return "windows"
-  return "linux-deb"
-}
 
 const SHORT_NAME: Record<PlatformId, string> = {
   windows: "Windows",
@@ -39,6 +33,13 @@ const SHORT_NAME: Record<PlatformId, string> = {
   "linux-deb": "Linux",
   "linux-rpm": "Linux",
   "linux-appimage": "Linux",
+}
+
+function detectPlatform(): PlatformId {
+  const ua = navigator.userAgent
+  if (/Mac|iPhone|iPad/.test(ua)) return "macos"
+  if (/Win/.test(ua)) return "windows"
+  return "linux-deb"
 }
 
 export default function DownloadOsmograph({ fullWidth = false }: { fullWidth?: boolean }) {
@@ -49,20 +50,18 @@ export default function DownloadOsmograph({ fullWidth = false }: { fullWidth?: b
   const rootRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (typeof navigator !== "undefined") {
-      setSelected(detectPlatform())
-      setIsMobile(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent))
-      setReady(true)
-    }
+    setSelected(detectPlatform())
+    setIsMobile(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent))
+    setReady(true)
   }, [])
 
   useEffect(() => {
     if (!open) return
-    const onDoc = (e: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false)
+    const onDoc = (event: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(event.target as Node)) setOpen(false)
     }
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false)
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false)
     }
     document.addEventListener("mousedown", onDoc)
     document.addEventListener("keydown", onKey)
@@ -72,82 +71,100 @@ export default function DownloadOsmograph({ fullWidth = false }: { fullWidth?: b
     }
   }, [open])
 
-  const current = OPTIONS.find((o) => o.id === selected) ?? OPTIONS[0]
-  const downloadHref = ready ? current.href : OSMGRAPH_DOWNLOAD_PAGE
-
-  const buttonClass = `osmograph-btn osmograph-btn-primary ${fullWidth ? "flex-1 sm:flex-none" : ""}`
-  const ariaLabel = ready ? `Download Osmograph ${OSMGRAPH_RELEASE_VERSION} for ${SHORT_NAME[selected]}` : `Download Osmograph ${OSMGRAPH_RELEASE_VERSION}`
+  const current = OPTIONS.find((option) => option.id === selected) ?? OPTIONS[0]
+  const href = ready ? current.href : OSMGRAPH_DOWNLOAD_PAGE
+  const ariaLabel = ready
+    ? `Download Osmograph ${OSMGRAPH_RELEASE_VERSION} for ${SHORT_NAME[selected]}`
+    : `Download Osmograph ${OSMGRAPH_RELEASE_VERSION}`
+  const wrapperClass = fullWidth ? "relative w-full" : "relative inline-block"
+  const groupClass = fullWidth ? "flex w-full items-stretch" : "flex items-stretch"
+  const mainClass = fullWidth ? "hud-btn hud-btn-primary min-w-0 flex-1" : "hud-btn hud-btn-primary"
 
   return (
-    <div ref={rootRef} className={`relative inline-flex ${fullWidth ? "w-full sm:w-auto" : ""}`}>
-      {/* Beta banner */}
-      <div className="flex items-center gap-2 px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-yellow-foreground bg-yellow-background border border-yellow-border/30 rounded-sm mb-2">
-        <span>BETA</span>
-        <span>Osmograph desktop is in beta — expect rough edges, report issues on GitHub</span>
+    <div ref={rootRef} className={wrapperClass}>
+      <div className="mb-1 flex items-center gap-2 border border-yellow-border/30 bg-yellow-background px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-yellow-foreground">
+        <span className="border border-current px-1 leading-none">beta</span>
+        <span>{OSMGRAPH_RELEASE_VERSION} · report issues on GitHub</span>
       </div>
-      {isMobile ? (
+
+      <div className={groupClass}>
+        {isMobile ? (
+          <button
+            type="button"
+            onClick={() => setOpen((value) => !value)}
+            aria-haspopup="menu"
+            aria-expanded={open}
+            aria-label="Choose an Osmograph desktop build"
+            data-umami-event="osmograph_download_click"
+            data-umami-event-platform="mobile"
+            data-umami-event-version={OSMGRAPH_RELEASE_VERSION}
+            className={mainClass}
+          >
+            <Download className="h-3 w-3" />
+            Choose build
+          </button>
+        ) : (
+          <a
+            href={href}
+            aria-label={ariaLabel}
+            data-umami-event="osmograph_download_click"
+            data-umami-event-platform={SHORT_NAME[selected]}
+            data-umami-event-version={OSMGRAPH_RELEASE_VERSION}
+            className={mainClass}
+          >
+            <Download className="h-3 w-3" />
+            Download{ready ? ` for ${SHORT_NAME[selected]}` : ""}
+          </a>
+        )}
         <button
           type="button"
-          onClick={() => setOpen((v) => !v)}
+          onClick={() => setOpen((value) => !value)}
           aria-haspopup="menu"
           aria-expanded={open}
-          aria-label="Choose an Osmograph desktop build"
-          data-umami-event="osmograph_download_click"
-          data-umami-event-platform="mobile"
-          data-umami-event-version={OSMGRAPH_RELEASE_VERSION}
-          className={buttonClass}
+          aria-label="Choose another operating system"
+          className="hud-btn hud-btn-outline flex-shrink-0 border-l-0 px-2"
         >
-          Download Osmograph
+          <ChevronDown className={`h-3 w-3 transition-transform ${open ? "rotate-180" : ""}`} />
         </button>
-      ) : (
-        <a
-          href={downloadHref}
-          aria-label={ariaLabel}
-          data-umami-event="osmograph_download_click"
-          data-umami-event-platform={SHORT_NAME[selected]}
-          data-umami-event-version={OSMGRAPH_RELEASE_VERSION}
-          className={buttonClass}
-        >
-          Download{ready ? ` for ${SHORT_NAME[selected]}` : ""}
-        </a>
-      )}
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        className="osmograph-btn osmograph-btn-primary flex-shrink-0 border-l border-background/20 px-3"
-      >
-        ▾
-      </button>
+      </div>
 
       {open && (
-        <ul role="menu" aria-label="Download for your operating system" className="absolute top-full left-0 z-50 mt-1 w-60 border border-border bg-background">
+        <ul
+          role="menu"
+          aria-label="Download for your operating system"
+          className="absolute left-0 top-full z-50 mt-1 w-60 border border-foreground bg-background"
+        >
           <li className="border-b border-border px-2 py-1">
             <span className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
               Osmograph {OSMGRAPH_RELEASE_VERSION} · direct download
             </span>
           </li>
-          {OPTIONS.map((o) => (
-            <li key={o.id}>
+          {OPTIONS.map((option) => (
+            <li key={option.id}>
               <a
-                href={o.href}
+                href={option.href}
                 onClick={() => setOpen(false)}
+                role="menuitem"
                 data-umami-event="osmograph_download_platform_click"
-                data-umami-event-platform={o.name}
-                className="flex items-center gap-2 border-b border-border px-2 py-1 text-foreground transition-colors last:border-b-0 hover:bg-muted hover:text-foreground"
+                data-umami-event-platform={option.name}
+                className="group flex items-center gap-2 border-b border-border px-2 py-1.5 font-mono text-[10px] uppercase tracking-wider transition-colors last:border-b-0 hover:bg-foreground hover:text-background"
               >
-                <span className="w-4 text-foreground flex-shrink-0">{o.name}</span>
-                <span className="flex flex-col gap-0 min-w-0">
-                  <span className="text-[9px] font-mono uppercase tracking-wider leading-none">{o.name}</span>
-                  <span className="text-[9px] font-mono text-muted-foreground">{o.spec}</span>
+                <span className="w-12 flex-shrink-0">{option.name}</span>
+                <span className="truncate text-muted-foreground group-hover:text-background/70">
+                  {option.spec}
                 </span>
+                <ArrowRight className="ml-auto h-3 w-3 flex-shrink-0" />
               </a>
             </li>
           ))}
           <li>
-            <a href={OSMGRAPH_RELEASE_NOTES_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-2 py-1 text-[9px] font-mono uppercase tracking-wider text-muted-foreground hover:text-foreground">
-              Release notes
+            <a
+              href={OSMGRAPH_RELEASE_NOTES_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 px-2 py-1 font-mono text-[9px] uppercase tracking-wider text-muted-foreground hover:text-foreground"
+            >
+              Release notes <ArrowRight className="h-3 w-3" />
             </a>
           </li>
         </ul>
