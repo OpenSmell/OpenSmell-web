@@ -8,11 +8,11 @@ export const OSMGRAPH_DOWNLOAD_PAGE = "/osmograph#download"
 const ASSET_BASE = `${OSMGRAPH_RELEASES_URL}/download/${OSMGRAPH_RELEASE_TAG}`
 
 export const OSMGRAPH_DOWNLOADS = {
-  windows: `${ASSET_BASE}/Osmograph-setup.exe`,
-  macos: `${ASSET_BASE}/Osmograph-macos-aarch64.dmg`,
-  "linux-deb": `${ASSET_BASE}/Osmograph-linux-amd64.deb`,
-  "linux-rpm": `${ASSET_BASE}/Osmograph-linux-x86_64.rpm`,
-  "linux-appimage": `${ASSET_BASE}/Osmograph-linux-x86_64.AppImage`,
+  windows: `${ASSET_BASE}/Osmograph-${OSMGRAPH_RELEASE_VERSION.replace(' ', '-')}.msix`,
+  macos: `${ASSET_BASE}/Osmograph-${OSMGRAPH_RELEASE_VERSION.replace(' ', '-')}.dmg`,
+  "linux-deb": `${ASSET_BASE}/Osmograph-${OSMGRAPH_RELEASE_VERSION.replace(' ', '-')}.deb`,
+  "linux-rpm": `${ASSET_BASE}/Osmograph-${OSMGRAPH_RELEASE_VERSION.replace(' ', '-')}.rpm`,
+  "linux-appimage": `${ASSET_BASE}/Osmograph-${OSMGRAPH_RELEASE_VERSION.replace(' ', '-')}.AppImage`,
 } as const
 
 export type OsmographPlatform = keyof typeof OSMGRAPH_DOWNLOADS
