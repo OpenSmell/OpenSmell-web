@@ -196,10 +196,10 @@ export default function VialOperatePage() {
         />
 
         <div className="flex flex-wrap gap-3 mt-8">
-          <Link href="/docs/vials/reference" className="hex-btn hex-btn-outline no-underline">
+          <Link href="/docs/vials/reference" className="hud-btn hud-btn-outline no-underline">
             Next: reference
           </Link>
-          <Link href="/appstore" className="hex-btn hex-btn-outline no-underline">
+          <Link href="/appstore" className="hud-btn hud-btn-outline no-underline">
             Open the Aromatory
           </Link>
         </div>

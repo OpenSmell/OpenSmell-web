@@ -350,15 +350,15 @@ noses publish --repo https://github.com/yourname/fermentation-lab`}</CodeBlock>
 
         <H2 id="next">Where to go next</H2>
         <div className="flex flex-wrap gap-3 mt-5">
-          <Link href="/docs/vials/profile" className="hex-btn hex-btn-outline no-underline">
+          <Link href="/docs/vials/profile" className="hud-btn hud-btn-outline no-underline">
             Profile reference
             <ArrowRight className="w-4 h-4" />
           </Link>
-          <Link href="/docs/vials/evidence" className="hex-btn hex-btn-outline no-underline">
+          <Link href="/docs/vials/evidence" className="hud-btn hud-btn-outline no-underline">
             Evidence and fixtures
             <ArrowRight className="w-4 h-4" />
           </Link>
-          <Link href="/docs/vials/operate" className="hex-btn hex-btn-outline no-underline">
+          <Link href="/docs/vials/operate" className="hud-btn hud-btn-outline no-underline">
             Install and operate
             <ArrowRight className="w-4 h-4" />
           </Link>

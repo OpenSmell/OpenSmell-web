@@ -123,12 +123,12 @@ export default function OsmographPage() {
                   </div>
                 </div>
                 <a href="https://github.com/OpenSmell/osmograph-desktop" target="_blank" rel="noopener noreferrer"
-                  className="hex-btn hex-btn-outline">
+                  className="hud-btn hud-btn-outline">
                   <GitBranch className="w-4 h-4" />
                   Source code
                 </a>
                 <a href="https://mox.opensmell.xyz" target="_blank" rel="noopener noreferrer"
-                  className="hex-btn hex-btn-outline">
+                  className="hud-btn hud-btn-outline">
                   <Globe className="w-4 h-4" />
                   Try it live
                 </a>
@@ -187,7 +187,7 @@ export default function OsmographPage() {
                   <Li>Release notes split into what&apos;s new and what&apos;s fixed</Li>
                   <Li>Signed installers are verified before anything runs</Li>
                 </ul>
-                <a href={OSMGRAPH_RELEASE_NOTES_URL} target="_blank" rel="noopener noreferrer" className="hex-btn hex-btn-outline">
+                <a href={OSMGRAPH_RELEASE_NOTES_URL} target="_blank" rel="noopener noreferrer" className="hud-btn hud-btn-outline">
                   Release notes for {OSMGRAPH_RELEASE_VERSION} <ChevronRight className="w-4 h-4" />
                 </a>
               </div>
@@ -310,7 +310,7 @@ export default function OsmographPage() {
                   <Li>One-click classifier training on recorded sessions</Li>
                   <Li>Fleet management for multiple Smell Monitors</Li>
                 </div>
-                <Link href="/smell-monitor" className="hex-btn hex-btn-primary">
+                <Link href="/smell-monitor" className="hud-btn hud-btn-primary">
                   See the Smell Monitor
                   <ChevronRight className="w-4 h-4" />
                 </Link>
@@ -361,7 +361,7 @@ export default function OsmographPage() {
                   <Li>Export a session, a fingerprint, or submit labeled data to vetting</Li>
                 </ul>
                 <div className="flex flex-wrap gap-3">
-                  <Link href={OSMGRAPH_DOWNLOAD_PAGE} className="hex-btn hex-btn-outline">
+                  <Link href={OSMGRAPH_DOWNLOAD_PAGE} className="hud-btn hud-btn-outline">
                     Download Osmograph <ChevronRight className="w-4 h-4" />
                   </Link>
                 </div>
@@ -736,12 +736,12 @@ export default function OsmographPage() {
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center mb-10">
                 <DownloadOsmograph fullWidth />
-                <Link href="/smell-monitor" className="hex-btn hex-btn-outline">
+                <Link href="/smell-monitor" className="hud-btn hud-btn-outline">
                   <Monitor className="w-4 h-4" />
                   See the Smell Monitor
                 </Link>
                 <a href="https://github.com/OpenSmell/osmograph-desktop" target="_blank" rel="noopener noreferrer"
-                  className="hex-btn hex-btn-outline">
+                  className="hud-btn hud-btn-outline">
                   <GitBranch className="w-4 h-4" />
                   Source code
                 </a>

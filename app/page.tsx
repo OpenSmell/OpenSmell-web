@@ -234,7 +234,7 @@ function PilotModal({
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               We&apos;ll email you within 2–3 business days with scope, price, and lead time.
             </p>
-            <button type="button" onClick={onClose} className="btn-primary mt-6">
+            <button type="button" onClick={onClose} className="hud-btn hud-btn-primary mt-6">
               Close
             </button>
           </div>
@@ -366,7 +366,7 @@ function PilotModal({
                 disabled={submitting}
                 data-umami-event="waitlist_submit_click"
                 data-umami-event-placement="homepage"
-                className="btn-primary w-full disabled:opacity-50"
+                className="hud-btn hud-btn-primary w-full disabled:opacity-50"
               >
                 <Send className="h-4 w-4" />
                 {submitting ? "Sending..." : "Request pilot access"}
@@ -455,7 +455,7 @@ export default function Home() {
                     type="button"
                     onClick={() => setPilotOpen(true)}
                     data-umami-event="hero_pilot_click"
-                    className="btn-outline w-full sm:w-auto"
+                    className="hud-btn hud-btn-outline w-full sm:w-auto"
                   >
                     Get the hardware
                     <ArrowRight className="h-4 w-4" />
@@ -513,7 +513,7 @@ export default function Home() {
                         type="submit"
                         disabled={leadState === "loading"}
                         data-umami-event="hero_waitlist_submit"
-                        className="btn-primary w-full disabled:opacity-50 sm:w-auto"
+                        className="hud-btn hud-btn-primary w-full disabled:opacity-50 sm:w-auto"
                       >
                         <Send className="h-3.5 w-3.5" />
                         {leadState === "loading" ? "Joining..." : "Join"}
@@ -869,7 +869,7 @@ export default function Home() {
                     type="button"
                     onClick={() => setPilotOpen(true)}
                     data-umami-event="door_pilot_click"
-                    className="btn-primary w-full sm:w-auto"
+                    className="hud-btn hud-btn-primary w-full sm:w-auto"
                   >
                     Request pilot access <ArrowRight className="h-4 w-4" />
                   </button>
@@ -1008,7 +1008,7 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={copyDonationAddress}
-                  className="btn-outline flex-shrink-0"
+                  className="hud-btn hud-btn-outline flex-shrink-0"
                 >
                   {copied ? "Copied" : "Copy"}
                 </button>
@@ -1033,7 +1033,7 @@ export default function Home() {
                 type="button"
                 onClick={() => setPilotOpen(true)}
                 data-umami-event="final_pilot_click"
-                className="btn-outline w-full sm:w-auto"
+                className="hud-btn hud-btn-outline w-full sm:w-auto"
               >
                 Request pilot access <ArrowRight className="h-4 w-4" />
               </button>

@@ -417,10 +417,10 @@ base-uri 'none';`}</CodeBlock>
         />
 
         <div className="flex flex-wrap gap-3 mt-8">
-          <Link href="/docs/vials/evidence" className="hex-btn hex-btn-outline no-underline">
+          <Link href="/docs/vials/evidence" className="hud-btn hud-btn-outline no-underline">
             Next: evidence and fixtures
           </Link>
-          <Link href="/docs/vials/reference" className="hex-btn hex-btn-outline no-underline">
+          <Link href="/docs/vials/reference" className="hud-btn hud-btn-outline no-underline">
             Bridge reference
           </Link>
         </div>

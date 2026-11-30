@@ -11,10 +11,10 @@ export default function NotFound() {
         The page you asked for does not exist or moved.
       </p>
       <div className="mt-8 flex items-center justify-center gap-4">
-        <Link href="/" className="hex-btn hex-btn-primary">
+        <Link href="/" className="hud-btn hud-btn-primary">
           Home
         </Link>
-        <Link href="/osmograph" className="hex-btn">
+        <Link href="/osmograph" className="hud-btn hud-btn-outline">
           Get Osmograph
         </Link>
       </div>

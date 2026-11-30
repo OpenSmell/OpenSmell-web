@@ -67,11 +67,11 @@ export default function DocsPage() {
             here, it is implemented and tested — nothing is speculative.
           </p>
           <div className="flex flex-wrap gap-3">
-            <Link href="/docs/python" className="hex-btn hex-btn-primary no-underline">
+            <Link href="/docs/python" className="hud-btn hud-btn-primary no-underline">
               Python SDK
               <ArrowRight className="w-4 h-4" />
             </Link>
-            <Link href="/docs/desktop" className="hex-btn hex-btn-outline no-underline">
+            <Link href="/docs/desktop" className="hud-btn hud-btn-outline no-underline">
               Desktop app
               <ArrowRight className="w-4 h-4" />
             </Link>

@@ -264,11 +264,11 @@ new version  →  registry pins it  →  “Update to vX” in the Aromatory  �
           chapters before you write a UI. The profile is the product; the UI is how a person uses it.
         </P>
         <div className="flex flex-wrap gap-3 mt-8">
-          <Link href="/docs/vials/quickstart" className="hex-btn hex-btn-primary no-underline">
+          <Link href="/docs/vials/quickstart" className="hud-btn hud-btn-primary no-underline">
             Build your first Vial
             <ArrowRight className="w-4 h-4" />
           </Link>
-          <Link href="/appstore" className="hex-btn hex-btn-outline no-underline">
+          <Link href="/appstore" className="hud-btn hud-btn-outline no-underline">
             Browse the Aromatory
             <ArrowRight className="w-4 h-4" />
           </Link>

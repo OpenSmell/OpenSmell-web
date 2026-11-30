@@ -264,10 +264,10 @@ noses test`}</CodeBlock>
         />
 
         <div className="flex flex-wrap gap-3 mt-8">
-          <Link href="/docs/vials/operate" className="hex-btn hex-btn-outline no-underline">
+          <Link href="/docs/vials/operate" className="hud-btn hud-btn-outline no-underline">
             Next: install and operate
           </Link>
-          <Link href="/docs/vials/reference" className="hex-btn hex-btn-outline no-underline">
+          <Link href="/docs/vials/reference" className="hud-btn hud-btn-outline no-underline">
             Reference
           </Link>
         </div>

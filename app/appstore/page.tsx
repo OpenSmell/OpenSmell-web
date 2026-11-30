@@ -235,11 +235,11 @@ export default function AromatoryPage() {
                 listing is not a signature; entries without reviewed evidence are Ungated.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
-                <button onClick={openForm} className="hex-btn hex-btn-primary w-full sm:w-auto">
+                <button onClick={openForm} className="hud-btn hud-btn-primary w-full sm:w-auto">
                   <Upload className="w-4 h-4" />
                   Submit a Vial
                 </button>
-                <Link href="/docs/vials" className="hex-btn hex-btn-outline no-underline w-full sm:w-auto">
+                <Link href="/docs/vials" className="hud-btn hud-btn-outline no-underline w-full sm:w-auto">
                   Authoring guide
                   <ArrowRight className="w-4 h-4" />
                 </Link>
@@ -383,7 +383,7 @@ export default function AromatoryPage() {
                     <button
                       onClick={handleSubmit}
                       disabled={sending || !form.name || !form.author || !form.email || !form.manifestUrl}
-                      className="hex-btn hex-btn-primary disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="hud-btn hud-btn-primary disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
                       {sending ? "Sending" : "Submit for review"}

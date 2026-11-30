@@ -132,7 +132,7 @@ export default function AcademyPage() {
                 href="https://discord.gg/CGER3tHxbH"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hex-btn hex-btn-primary"
+                className="hud-btn hud-btn-primary"
               >
                 Get in touch on Discord
                 <ChevronRight className="w-4 h-4" />

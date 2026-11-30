@@ -312,14 +312,14 @@ export default function BatchedChemicalViewer({
           <button
             onClick={loadMore}
             disabled={visibleCount >= chemicals.length}
-            className="px-4 py-2 text-sm bg-foreground text-background hover:opacity-90 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
+            className="hud-btn hud-btn-primary disabled:opacity-30 disabled:cursor-not-allowed"
           >
             Load {Math.min(itemsPerPage, chemicals.length - visibleCount)} More
           </button>
           {visibleCount > itemsPerPage && (
             <button
               onClick={() => setVisibleCount(itemsPerPage)}
-              className="px-4 py-2 text-sm border border-border text-muted-foreground hover:bg-foreground hover:text-background transition-all"
+              className="hud-btn hud-btn-outline"
             >
               Show Less
             </button>
@@ -342,7 +342,7 @@ export default function BatchedChemicalViewer({
         <div className="text-center pt-6">
           <button
             onClick={loadMore}
-            className="px-6 py-3 bg-foreground text-background hover:opacity-90 font-medium transition-all"
+            className="hud-btn hud-btn-primary"
           >
             Load {Math.min(itemsPerPage, chemicals.length - visibleCount)} More Chemicals
             <div className="text-sm font-normal mt-1 opacity-75">

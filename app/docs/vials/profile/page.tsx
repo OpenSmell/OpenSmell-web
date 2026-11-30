@@ -315,13 +315,13 @@ export default function VialProfilePage() {
         </P>
 
         <div className="flex flex-wrap gap-3 mt-8">
-          <Link href="/docs/vials/ui" className="hex-btn hex-btn-outline no-underline">
+          <Link href="/docs/vials/ui" className="hud-btn hud-btn-outline no-underline">
             Next: the domain UI
           </Link>
-          <Link href="/docs/vials/evidence" className="hex-btn hex-btn-outline no-underline">
+          <Link href="/docs/vials/evidence" className="hud-btn hud-btn-outline no-underline">
             Evidence and fixtures
           </Link>
-          <Link href="/docs/vials/reference" className="hex-btn hex-btn-outline no-underline">
+          <Link href="/docs/vials/reference" className="hud-btn hud-btn-outline no-underline">
             Field reference
           </Link>
         </div>

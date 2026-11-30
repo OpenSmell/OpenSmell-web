@@ -78,12 +78,12 @@ export default function SmellMonitorPage() {
                     onClick={scrollToContact}
                     data-umami-event="waitlist_open"
                     data-umami-event-placement="smell_monitor_page"
-                    className="hex-btn hex-btn-primary"
+                    className="hud-btn hud-btn-primary"
                   >
                     Join the Waitlist
                     <ChevronRight className="w-4 h-4" />
                   </button>
-                  <Link href="/osmograph" className="hex-btn hex-btn-outline">
+                  <Link href="/osmograph" className="hud-btn hud-btn-outline">
                     <BarChart3 className="w-4 h-4" />
                     Pair with Osmograph
                   </Link>
@@ -366,12 +366,12 @@ export default function SmellMonitorPage() {
                 </ul>
                 <div className="flex flex-col sm:flex-row gap-4">
                   <a href="https://github.com/OpenSmell/opensmell" target="_blank" rel="noopener noreferrer"
-                    className="hex-btn hex-btn-outline">
+                    className="hud-btn hud-btn-outline">
                     <GitBranch className="w-4 h-4" />
                     View the SDK
                   </a>
                   <a href="https://mox.opensmell.xyz" target="_blank" rel="noopener noreferrer"
-                    className="hex-btn hex-btn-outline">
+                    className="hud-btn hud-btn-outline">
                     <Globe className="w-4 h-4" />
                     Try Osmograph Web
                   </a>
@@ -559,7 +559,7 @@ export default function SmellMonitorPage() {
                     data-umami-event="waitlist_submit_click"
                     data-umami-event-placement="smell_monitor_page"
                     disabled={submitting}
-                    className="hex-btn hex-btn-primary w-full sm:w-auto disabled:opacity-50"
+                    className="hud-btn hud-btn-primary w-full sm:w-auto disabled:opacity-50"
                   >
                     <Send className="w-4 h-4" />
                     {submitting ? "Submitting..." : "Join the Waitlist"}

@@ -207,7 +207,7 @@ export default function EnosePage() {
                 <div className="flex flex-col sm:flex-row gap-4 mb-8">
                   <button
                     onClick={() => scrollTo("builder")}
-                    className="hex-btn hex-btn-primary w-full sm:w-auto"
+                    className="hud-btn hud-btn-primary w-full sm:w-auto"
                   >
                     <Wrench className="w-4 h-4" />
                     Build yours
@@ -215,7 +215,7 @@ export default function EnosePage() {
                   </button>
                   <button
                     onClick={() => scrollTo("sensors")}
-                    className="hex-btn hex-btn-outline w-full sm:w-auto"
+                    className="hud-btn hud-btn-outline w-full sm:w-auto"
                   >
                     <Gauge className="w-4 h-4" />
                     Sensor catalog
@@ -224,7 +224,7 @@ export default function EnosePage() {
                     href={REPO_LINKS.repo}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hex-btn hex-btn-outline w-full sm:w-auto"
+                    className="hud-btn hud-btn-outline w-full sm:w-auto"
                   >
                     <GitBranch className="w-4 h-4" />
                     Build guide
@@ -1079,7 +1079,7 @@ export default function EnosePage() {
                   href={REPO_LINKS.discord}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hex-btn hex-btn-primary w-full sm:w-auto"
+                  className="hud-btn hud-btn-primary w-full sm:w-auto"
                 >
                   <MessageSquare className="w-4 h-4" />
                   Follow on Discord
@@ -1103,7 +1103,7 @@ export default function EnosePage() {
                   href={REPO_LINKS.repo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hex-btn hex-btn-primary w-full sm:w-auto"
+                  className="hud-btn hud-btn-primary w-full sm:w-auto"
                 >
                   <GitBranch className="w-4 h-4" />
                   Reference hardware
@@ -1112,7 +1112,7 @@ export default function EnosePage() {
                   href={REPO_LINKS.discord}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hex-btn hex-btn-outline w-full sm:w-auto"
+                  className="hud-btn hud-btn-outline w-full sm:w-auto"
                 >
                   <MessageSquare className="w-4 h-4" />
                   Get help on Discord
@@ -1121,7 +1121,7 @@ export default function EnosePage() {
                   href={REPO_LINKS.osmograph}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hex-btn hex-btn-outline w-full sm:w-auto"
+                  className="hud-btn hud-btn-outline w-full sm:w-auto"
                 >
                   <Radio className="w-4 h-4" />
                   Osmograph

@@ -47,7 +47,7 @@ export default function MobileNav() {
             href={OSMGRAPH_DOWNLOAD_PAGE}
             onClick={() => setOpen(false)}
             data-umami-event="mobile_download_click"
-            className="flex items-center gap-2 border-b border-border bg-foreground px-4 py-3 text-sm font-medium text-background"
+            className="hud-btn hud-btn-primary w-full justify-between"
           >
             <Download className="h-4 w-4" />
             Download for desktop

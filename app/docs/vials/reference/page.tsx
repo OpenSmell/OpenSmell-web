@@ -231,10 +231,10 @@ export default function VialReferencePage() {
         />
 
         <div className="flex flex-wrap gap-3 mt-8">
-          <Link href="/docs/vials" className="hex-btn hex-btn-outline no-underline">
+          <Link href="/docs/vials" className="hud-btn hud-btn-outline no-underline">
             Back to the overview
           </Link>
-          <Link href="/docs/vials/quickstart" className="hex-btn hex-btn-outline no-underline">
+          <Link href="/docs/vials/quickstart" className="hud-btn hud-btn-outline no-underline">
             Build a Vial
           </Link>
         </div>

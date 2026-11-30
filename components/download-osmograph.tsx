@@ -100,7 +100,7 @@ export default function DownloadOsmograph({ fullWidth = false }: { fullWidth?: b
             data-umami-event="osmograph_download_click"
             data-umami-event-platform="mobile"
             data-umami-event-version={OSMGRAPH_RELEASE_VERSION}
-            className={`hud-btn hud-btn-primary hud-edge min-w-0 shrink-0 ${fullWidth ? "w-full" : ""}`}
+            className={`hud-btn hud-btn-primary min-w-0 shrink-0 ${fullWidth ? "w-full" : ""}`}
           >
             <Download className="h-3 w-3 shrink-0" />
             <span className="shrink-0 truncate">Choose build</span>
@@ -126,7 +126,7 @@ export default function DownloadOsmograph({ fullWidth = false }: { fullWidth?: b
           aria-haspopup="menu"
           aria-expanded={open}
           aria-label="Choose another operating system"
-          className="hud-btn hud-btn-outline flex-shrink-0 border-l-0 px-2 shrink-0"
+          className="hud-btn hud-btn-outline shrink-0"
         >
           <ChevronDown className={`h-3 w-3 transition-transform ${open ? "rotate-180" : ""}`} />
         </button>
