@@ -81,11 +81,11 @@ export default function DownloadOsmograph({ fullWidth = false }: { fullWidth?: b
 
   return (
     <div ref={rootRef} className={wrapperClass}>
-      {/* HUD beta strip — plain text, single line, no boxed letter. */}
-      <div className="mb-2 flex items-center gap-2 border border-yellow-border bg-yellow-background px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-yellow-foreground whitespace-nowrap">
-        <span>β v{OSMGRAPH_RELEASE_VERSION}</span>
-        <span>·</span>
-        <span>report issues on GitHub</span>
+      {/* HUD beta strip — plain text, single line, never wraps tall. */}
+      <div className="mb-2 flex items-center gap-2 min-w-0 border border-yellow-border bg-yellow-background px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-yellow-foreground whitespace-nowrap overflow-hidden">
+        <span className="shrink-0">β v{OSMGRAPH_RELEASE_VERSION}</span>
+        <span className="shrink-0">·</span>
+        <span className="truncate shrink-0">report issues on GitHub</span>
       </div>
 
       <div className={groupClass}>
@@ -105,37 +105,39 @@ export default function DownloadOsmograph({ fullWidth = false }: { fullWidth?: b
             <span className="shrink-0">Choose build</span>
           </button>
         ) : (
-          <a
-            href={href}
-            aria-label={ariaLabel}
-            data-umami-event="osmograph_download_click"
-            data-umami-event-platform={SHORT_NAME[selected]}
-            data-umami-event-version={OSMGRAPH_RELEASE_VERSION}
-            className="hud-btn hud-btn-primary"
-          >
-            <Download className="h-3 w-3 shrink-0" />
-            <span className="shrink-0">Download</span>
-            <span className="mx-1 shrink-0">·</span>
-            <span className="shrink-0">{SHORT_NAME[selected]}</span>
-          </a>
+          <>
+            <a
+              href={href}
+              aria-label={ariaLabel}
+              data-umami-event="osmograph_download_click"
+              data-umami-event-platform={SHORT_NAME[selected]}
+              data-umami-event-version={OSMGRAPH_RELEASE_VERSION}
+              className="hud-btn hud-btn-primary"
+            >
+              <Download className="h-3 w-3 shrink-0" />
+              <span className="shrink-0">Download</span>
+              <span className="mx-1 shrink-0">·</span>
+              <span className="shrink-0">{SHORT_NAME[selected]}</span>
+            </a>
+            <button
+              type="button"
+              onClick={() => setOpen((value) => !value)}
+              aria-haspopup="menu"
+              aria-expanded={open}
+              aria-label="Choose another operating system"
+              className="hud-btn hud-btn-outline"
+            >
+              <ChevronDown className="h-3 w-3 transition-transform" />
+            </button>
+          </>
         )}
-        <button
-          type="button"
-          onClick={() => setOpen((value) => !value)}
-          aria-haspopup="menu"
-          aria-expanded={open}
-          aria-label="Choose another operating system"
-          className="hud-btn hud-btn-outline"
-        >
-          <ChevronDown className="h-3 w-3 transition-transform" />
-        </button>
       </div>
 
       {open && (
         <ul
           role="menu"
           aria-label="Download for your operating system"
-          className="absolute left-0 top-full z-50 mt-1 w-64 border border-foreground bg-background whitespace-nowrap"
+          className="absolute left-0 top-full z-50 mt-1 border border-foreground bg-background whitespace-nowrap min-w-[200px]"
         >
           <li className="border-b border-border px-2 py-1">
             <span className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
@@ -150,11 +152,11 @@ export default function DownloadOsmograph({ fullWidth = false }: { fullWidth?: b
                 role="menuitem"
                 data-umami-event="osmograph_download_platform_click"
                 data-umami-event-platform={option.name}
-                className="group flex items-center gap-2 border-b border-border px-2 py-1 font-mono text-[9px] uppercase tracking-wider transition-colors last:border-b-0 hover:bg-foreground hover:text-background whitespace-nowrap"
+                className="group flex items-start gap-2 border-b border-border px-2 py-1 font-mono text-[9px] uppercase tracking-wider transition-colors last:border-b-0 hover:bg-foreground hover:text-background"
               >
                 <span className="w-14">{option.name}</span>
-                <span className="truncate">{option.spec}</span>
-                <ArrowRight className="h-3 w-3 ml-auto" />
+                <span className="text-muted-foreground">{option.spec}</span>
+                <ArrowRight className="h-3 w-3 ml-auto mt-0.5" />
               </a>
             </li>
           ))}
@@ -163,7 +165,7 @@ export default function DownloadOsmograph({ fullWidth = false }: { fullWidth?: b
               href={OSMGRAPH_RELEASE_NOTES_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 px-2 py-1 font-mono text-[9px] uppercase tracking-wider text-muted-foreground hover:text-foreground whitespace-nowrap"
+              className="flex items-start gap-2 px-2 py-1 font-mono text-[9px] uppercase tracking-wider text-muted-foreground hover:text-foreground"
             >
               Release notes <ArrowRight className="h-3 w-3" />
             </a>

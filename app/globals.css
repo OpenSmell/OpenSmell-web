@@ -9,6 +9,12 @@
   --foreground: #1a1a17;
   --card: #f6f1e7;
   --card-foreground: #1a1a17;
+  --bg-0: #fbf8f2;
+  --bg-1: #f6f1e7;
+  --bg-2: #efe8dc;
+  --bg-3: #e7dfd0;
+  --bg-4: #dcd2c0;
+  --border-strong: #1a1a17;
   --popover: #fbf8f2;
   --popover-foreground: #1a1a17;
   --primary: #1a1a17;
@@ -41,6 +47,9 @@
   --live: #0e7490;
   --alarm: #e11d48;
   --warn: #a16207;
+  --yellow-border: #a16207;
+  --bg-yellow-background: #fdf3e3;
+  --text-yellow-foreground: #7a4a03;
   color-scheme: light;
 }
 
@@ -49,6 +58,12 @@
   --foreground: #ecebe6;
   --card: #16161a;
   --card-foreground: #ecebe6;
+  --bg-0: #101012;
+  --bg-1: #16161a;
+  --bg-2: #1d1d22;
+  --bg-3: #2c2c33;
+  --bg-4: #3a3a3a;
+  --border-strong: #ecebe6;
   --popover: #16161a;
   --popover-foreground: #ecebe6;
   --primary: #ecebe6;
@@ -80,6 +95,9 @@
   --live: #22d3ee;
   --alarm: #fb7185;
   --warn: #eab308;
+  --yellow-border: #eab308;
+  --bg-yellow-background: rgba(234,179,8,0.15);
+  --text-yellow-foreground: #fde047;
   color-scheme: dark;
 }
 
@@ -295,7 +313,7 @@
 
 /* Comfortable touch target on mobile */
 @media (max-width: 640px) {
-  .hex-btn {
+  .hud-btn {
     min-height: 44px;
   }
 }
