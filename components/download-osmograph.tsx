@@ -77,14 +77,16 @@ export default function DownloadOsmograph({ fullWidth = false }: { fullWidth?: b
     ? `Download Osmograph ${OSMGRAPH_RELEASE_VERSION} for ${SHORT_NAME[selected]}`
     : `Download Osmograph ${OSMGRAPH_RELEASE_VERSION}`
   const wrapperClass = fullWidth ? "relative w-full" : "relative inline-block"
-  const groupClass = fullWidth ? "flex w-full items-stretch" : "flex items-stretch"
-  const mainClass = fullWidth ? "hud-btn hud-btn-primary min-w-0 flex-1" : "hud-btn hud-btn-primary"
+  const groupClass = fullWidth ? "flex w-full items-stretch" : "flex items-stretch gap-2"
 
   return (
     <div ref={rootRef} className={wrapperClass}>
-      <div className="mb-1 flex items-center gap-2 border border-yellow-border/30 bg-yellow-background px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-yellow-foreground">
-        <span className="border border-current px-1 leading-none">beta</span>
-        <span>{OSMGRAPH_RELEASE_VERSION} · report issues on GitHub</span>
+      {/* HUD beta strip — single line, sharp edges, never wraps. */}
+      <div className="mb-2 flex items-center gap-2 border border-yellow-border bg-yellow-background px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-yellow-foreground whitespace-nowrap overflow-hidden">
+        <span className="border border-current px-1 leading-none shrink-0">β</span>
+        <span className="shrink-0 truncate">
+          v{OSMGRAPH_RELEASE_VERSION} · report issues on GitHub
+        </span>
       </div>
 
       <div className={groupClass}>
@@ -98,10 +100,10 @@ export default function DownloadOsmograph({ fullWidth = false }: { fullWidth?: b
             data-umami-event="osmograph_download_click"
             data-umami-event-platform="mobile"
             data-umami-event-version={OSMGRAPH_RELEASE_VERSION}
-            className={mainClass}
+            className={`hud-btn hud-btn-primary hud-edge min-w-0 ${fullWidth ? "w-full" : ""}`}
           >
             <Download className="h-3 w-3" />
-            Choose build
+            <span className="shrink-0">Choose build</span>
           </button>
         ) : (
           <a
@@ -110,10 +112,12 @@ export default function DownloadOsmograph({ fullWidth = false }: { fullWidth?: b
             data-umami-event="osmograph_download_click"
             data-umami-event-platform={SHORT_NAME[selected]}
             data-umami-event-version={OSMGRAPH_RELEASE_VERSION}
-            className={mainClass}
+            className={`hud-btn hud-btn-primary hud-edge min-w-0 shrink-0 ${fullWidth ? "w-full" : ""}`}
           >
             <Download className="h-3 w-3" />
-            Download{ready ? ` for ${SHORT_NAME[selected]}` : ""}
+            <span className="shrink-0">Download</span>
+            <span className="mx-1 shrink-0">·</span>
+            <span className="shrink-0">{SHORT_NAME[selected]}</span>
           </a>
         )}
         <button
@@ -122,7 +126,7 @@ export default function DownloadOsmograph({ fullWidth = false }: { fullWidth?: b
           aria-haspopup="menu"
           aria-expanded={open}
           aria-label="Choose another operating system"
-          className="hud-btn hud-btn-outline flex-shrink-0 border-l-0 px-2"
+          className="hud-btn hud-btn-outline hud-edge flex-shrink-0 border-l-0 px-2 shrink-0"
         >
           <ChevronDown className={`h-3 w-3 transition-transform ${open ? "rotate-180" : ""}`} />
         </button>
@@ -132,10 +136,10 @@ export default function DownloadOsmograph({ fullWidth = false }: { fullWidth?: b
         <ul
           role="menu"
           aria-label="Download for your operating system"
-          className="absolute left-0 top-full z-50 mt-1 w-60 border border-foreground bg-background"
+          className="absolute left-0 top-full z-50 mt-1 w-64 border border-foreground bg-background whitespace-nowrap overflow-hidden"
         >
           <li className="border-b border-border px-2 py-1">
-            <span className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
+            <span className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground shrink-0 truncate">
               Osmograph {OSMGRAPH_RELEASE_VERSION} · direct download
             </span>
           </li>
@@ -147,13 +151,13 @@ export default function DownloadOsmograph({ fullWidth = false }: { fullWidth?: b
                 role="menuitem"
                 data-umami-event="osmograph_download_platform_click"
                 data-umami-event-platform={option.name}
-                className="group flex items-center gap-2 border-b border-border px-2 py-1.5 font-mono text-[10px] uppercase tracking-wider transition-colors last:border-b-0 hover:bg-foreground hover:text-background"
+                className="group flex items-center gap-2 border-b border-border px-2 py-1 font-mono text-[9px] uppercase tracking-wider transition-colors last:border-b-0 hover:bg-foreground hover:text-background whitespace-nowrap"
               >
-                <span className="w-12 flex-shrink-0">{option.name}</span>
-                <span className="truncate text-muted-foreground group-hover:text-background/70">
+                <span className="w-14 flex-shrink-0 shrink-0 truncate">{option.name}</span>
+                <span className="flex-1 min-w-0 truncate text-muted-foreground group-hover:text-background/70 shrink-0">
                   {option.spec}
                 </span>
-                <ArrowRight className="ml-auto h-3 w-3 flex-shrink-0" />
+                <ArrowRight className="h-3 w-3 flex-shrink-0 shrink-0" />
               </a>
             </li>
           ))}
@@ -162,9 +166,9 @@ export default function DownloadOsmograph({ fullWidth = false }: { fullWidth?: b
               href={OSMGRAPH_RELEASE_NOTES_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 px-2 py-1 font-mono text-[9px] uppercase tracking-wider text-muted-foreground hover:text-foreground"
+              className="flex items-center gap-2 px-2 py-1 font-mono text-[9px] uppercase tracking-wider text-muted-foreground hover:text-foreground whitespace-nowrap"
             >
-              Release notes <ArrowRight className="h-3 w-3" />
+              Release notes <ArrowRight className="h-3 w-3 flex-shrink-0" />
             </a>
           </li>
         </ul>
