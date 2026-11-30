@@ -236,11 +236,7 @@
 
 /* === Unified HUD button system — Paper & Ink ===
    ONE system for every button in the app.
-   Matches osmograph-desktop/index.html exactly:
-     padding 5px 14px, font 10px Geist Mono, letter-spacing 0.08em,
-     0 border-radius, clip-path open-corner bevel, ink on paper.
-   Primary = inverted bevel (cut at top-left and bottom-right).
-   Outline = normal bevel (cut at top-right and bottom-left). */
+   Sharp corners, hairline borders, Geist Mono, single line, no clip-path tricks. */
 .hud-btn {
   display: inline-flex;
   align-items: center;
@@ -260,20 +256,18 @@
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.15s ease;
-  clip-path: polygon(0% 0%, calc(100% - 5px) 0%, 100% 5px, 100% 100%, 5px 100%, 0% calc(100% - 5px));
 }
-.hud-btn:hover { background: var(--bg-2); border-color: var(--border); }
+.hud-btn:hover { background: var(--bg-2); }
 .hud-btn:active { transform: translateY(1px); }
 .hud-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-/* Primary — solid ink fill, inverted bevel */
+/* Primary — solid ink fill */
 .hud-btn-primary {
   background: var(--foreground);
   color: var(--background);
   border-color: var(--foreground);
-  clip-path: polygon(5px 0%, 100% 0%, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0% 100%, 0% 5px);
 }
-.hud-btn-primary:hover { background: #2a2a2a; border-color: #2a2a2a; }
+.hud-btn-primary:hover { background: #2a2a2a; }
 
 /* Outline — ink outline on transparent */
 .hud-btn-outline {
@@ -287,14 +281,13 @@
   border-color: var(--foreground);
 }
 
-/* Danger — alarm red, inverted bevel */
+/* Danger — alarm red */
 .hud-btn-danger {
   background: var(--alarm);
   color: #fbf8f2;
   border-color: var(--alarm);
-  clip-path: polygon(5px 0%, 100% 0%, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0% 100%, 0% 5px);
 }
-.hud-btn-danger:hover { background: #be123c; border-color: #be123c; }
+.hud-btn-danger:hover { background: #be123c; }
 
 /* Comfortable touch target on mobile */
 @media (max-width: 640px) {
