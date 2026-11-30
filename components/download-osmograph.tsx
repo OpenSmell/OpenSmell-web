@@ -99,7 +99,7 @@ export default function DownloadOsmograph({ fullWidth = false }: { fullWidth?: b
             data-umami-event="osmograph_download_click"
             data-umami-event-platform="mobile"
             data-umami-event-version={OSMGRAPH_RELEASE_VERSION}
-            className={`hud-btn hud-btn-primary ${fullWidth ? "flex-1" : ""}`}
+            className="hud-btn hud-btn-primary"
           >
             <Download className="h-3 w-3 shrink-0" />
             <span className="shrink-0">Choose build</span>
@@ -111,7 +111,7 @@ export default function DownloadOsmograph({ fullWidth = false }: { fullWidth?: b
             data-umami-event="osmograph_download_click"
             data-umami-event-platform={SHORT_NAME[selected]}
             data-umami-event-version={OSMGRAPH_RELEASE_VERSION}
-            className={`hud-btn hud-btn-primary ${fullWidth ? "flex-1" : ""}`}
+            className="hud-btn hud-btn-primary"
           >
             <Download className="h-3 w-3 shrink-0" />
             <span className="shrink-0">Download</span>
