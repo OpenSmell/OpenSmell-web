@@ -77,16 +77,15 @@ export default function DownloadOsmograph({ fullWidth = false }: { fullWidth?: b
     ? `Download Osmograph ${OSMGRAPH_RELEASE_VERSION} for ${SHORT_NAME[selected]}`
     : `Download Osmograph ${OSMGRAPH_RELEASE_VERSION}`
   const wrapperClass = fullWidth ? "relative w-full" : "relative inline-block"
-  const groupClass = fullWidth ? "flex w-full items-stretch" : "flex items-stretch gap-2"
+  const groupClass = fullWidth ? "flex w-full items-stretch" : "flex items-center gap-2"
 
   return (
     <div ref={rootRef} className={wrapperClass}>
-      {/* HUD beta strip — single line, never wraps. */}
-      <div className="mb-2 flex items-center gap-2 border border-yellow-border bg-yellow-background px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-yellow-foreground whitespace-nowrap overflow-hidden">
-        <span className="border border-current px-1 leading-none shrink-0">β</span>
-        <span className="shrink-0 truncate">
-          v{OSMGRAPH_RELEASE_VERSION} · report issues on GitHub
-        </span>
+      {/* HUD beta strip — single line, no boxed letter. */}
+      <div className="mb-2 flex items-center gap-2 border border-yellow-border bg-yellow-background px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-yellow-foreground whitespace-nowrap overflow-hidden">
+        <span className="shrink-0">β v{OSMGRAPH_RELEASE_VERSION}</span>
+        <span className="shrink-0">·</span>
+        <span className="shrink-0 truncate">report issues on GitHub</span>
       </div>
 
       <div className={groupClass}>
@@ -100,10 +99,10 @@ export default function DownloadOsmograph({ fullWidth = false }: { fullWidth?: b
             data-umami-event="osmograph_download_click"
             data-umami-event-platform="mobile"
             data-umami-event-version={OSMGRAPH_RELEASE_VERSION}
-            className={`hud-btn hud-btn-primary min-w-0 shrink-0 ${fullWidth ? "w-full" : ""}`}
+            className={`hud-btn hud-btn-primary shrink-0 ${fullWidth ? "w-full" : ""}`}
           >
             <Download className="h-3 w-3 shrink-0" />
-            <span className="shrink-0 truncate">Choose build</span>
+            <span className="shrink-0">Choose build</span>
           </button>
         ) : (
           <a
@@ -112,12 +111,12 @@ export default function DownloadOsmograph({ fullWidth = false }: { fullWidth?: b
             data-umami-event="osmograph_download_click"
             data-umami-event-platform={SHORT_NAME[selected]}
             data-umami-event-version={OSMGRAPH_RELEASE_VERSION}
-            className={`hud-btn hud-btn-primary min-w-0 shrink-0 ${fullWidth ? "w-full" : ""}`}
+            className={`hud-btn hud-btn-primary shrink-0 ${fullWidth ? "w-full" : ""}`}
           >
             <Download className="h-3 w-3 shrink-0" />
-            <span className="shrink-0 truncate">Download</span>
+            <span className="shrink-0">Download</span>
             <span className="mx-1 shrink-0">·</span>
-            <span className="shrink-0 truncate">{SHORT_NAME[selected]}</span>
+            <span className="shrink-0">{SHORT_NAME[selected]}</span>
           </a>
         )}
         <button
