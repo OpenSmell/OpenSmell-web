@@ -318,6 +318,31 @@
   }
 }
 
+/* OSM-1 product render: LED and OLED life */
+@keyframes osm-led-breathe {
+  0%, 100% { opacity: 0.55; filter: drop-shadow(0 0 3px rgba(53, 215, 124, 0.25)); }
+  50% { opacity: 1; filter: drop-shadow(0 0 7px rgba(53, 215, 124, 0.7)); }
+}
+@keyframes osm-oled-dash {
+  to { stroke-dashoffset: -52; }
+}
+.osm-led {
+  animation: osm-led-breathe 2.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.osm-oled-trace {
+  stroke-dasharray: 16 7;
+  animation: osm-oled-dash 2.6s linear infinite;
+}
+.osm-oled-delay {
+  animation-delay: 0.9s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .osm-led { animation: none; opacity: 1; }
+  .osm-oled-trace { animation: none; }
+}
+
 /* Arc reactor pulse animation */
 @keyframes arc-pulse {
   0%, 100% { opacity: 0.4; transform: scale(1); }
