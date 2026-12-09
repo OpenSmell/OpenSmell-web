@@ -6,22 +6,10 @@ import {
   BarChart3, ChevronRight, Cpu,
   Monitor, Wind, Usb,
   FlaskConical, Warehouse, Wrench,
-  Send, CheckCircle, UtensilsCrossed, GitBranch, Globe,
-  Activity, Menu, Play, Power, RotateCcw, ShieldCheck,
+  Send, CheckCircle, UtensilsCrossed, GitBranch, Globe
 } from "lucide-react"
-import ExplodedHardware from "@/components/exploded-hardware"
-import Osm1Render from "@/components/osm1-render"
 import { trackEvent } from "@/lib/analytics"
 import { submitSmellMonitorRequest } from "@/lib/smell-monitor-form"
-
-const PANEL_MODES = [
-  { id: "measure", label: "Measure", detail: "Start or stop a sample", Icon: Play, readout: "SAMPLING · 10 Hz", sub: "8 slots · buffered locally" },
-  { id: "menu", label: "Menu", detail: "Cycle status screens", Icon: Menu, readout: "SLOTS 0–7 · OK", sub: "short press · back" },
-  { id: "boot", label: "Boot", detail: "USB-C recovery", Icon: Power, readout: "BOOTLOADER", sub: "signed OTA fallback" },
-  { id: "reset", label: "Reset", detail: "Restart firmware", Icon: RotateCcw, readout: "RESTART", sub: "settings retained" },
-] as const
-
-type PanelMode = (typeof PANEL_MODES)[number]["id"]
 
 export default function SmellMonitorPage() {
   const [formSubmitted, setFormSubmitted] = useState(false)
@@ -29,9 +17,7 @@ export default function SmellMonitorPage() {
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [formStarted, setFormStarted] = useState(false)
   const [unitCount, setUnitCount] = useState("")
-  const [panelMode, setPanelMode] = useState<PanelMode>("measure")
   const contactRef = useRef<HTMLDivElement>(null)
-  const activePanelMode = PANEL_MODES.find((mode) => mode.id === panelMode) ?? PANEL_MODES[0]
 
   const scrollToContact = () => {
     contactRef.current?.scrollIntoView({ behavior: "smooth" })
@@ -103,112 +89,15 @@ export default function SmellMonitorPage() {
                   </Link>
                 </div>
               </div>
-              <div className="hud-corners border border-border bg-background p-5 relative">
+              <div className="hud-corners border border-border bg-background p-8 relative">
                 <div className="hud-corners-inner absolute inset-0 pointer-events-none" />
-                <div className="mb-2 flex items-center justify-between border-b border-border pb-3 font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
-                  <span>OSM-1 / assembled</span>
-                  <span className="inline-flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 bg-green-500 osm-led" />
-                    ready
-                  </span>
-                </div>
-                <Osm1Render explode={0.04} className="h-auto w-full" />
-                <div className="mt-2 grid grid-cols-3 gap-px border-t border-border bg-border font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground">
-                  {["8 slots", "Front UI", "Rear fan"].map((label) => (
-                    <span key={label} className="bg-background px-2 py-2 text-center">
-                      {label}
-                    </span>
-                  ))}
-                </div>
+                <img src="/smell-monitor/assembly-mono.gif" alt="Parametric OpenSmell assembly and airflow animation" className="w-full max-w-md h-auto" />
               </div>
             </div>
           </div>
         </section>
 
-        <ExplodedHardware />
-
-        {/* 2. FRONT PANEL — local control, no phone required */}
-        <section className="border-b border-border py-20">
-          <span className="section-marginalia">Front panel</span>
-          <div className="max-w-7xl mx-auto px-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-              <div>
-                <div className="coord-tag mb-3">002 // Local control</div>
-                <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4">
-                  Useful before you open a laptop.
-                </h2>
-                <p className="text-muted-foreground leading-relaxed mb-4">
-                  The front wall carries the OLED and four physical buttons. Take a baseline, start a sample,
-                  check status, mute the buzzer, or recover the board without a phone or computer.
-                </p>
-                <div className="grid grid-cols-2 gap-px bg-border mt-8">
-                  {PANEL_MODES.map(({ id, label, detail, Icon }) => {
-                    const active = panelMode === id
-                    return (
-                      <button
-                        key={id}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => setPanelMode(id)}
-                        className={`bg-background p-4 text-left transition-colors ${
-                          active ? "bg-foreground text-background" : "hover:bg-secondary"
-                        }`}
-                      >
-                        <Icon className="w-4 h-4 mb-5" />
-                        <span className="block font-mono text-[10px] uppercase tracking-[0.14em]">
-                          {label}
-                        </span>
-                        <span className={`mt-1 block text-xs ${active ? "text-background/70" : "text-muted-foreground"}`}>
-                          {detail}
-                        </span>
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-
-              <div className="hud-corners border border-border bg-background p-5 relative">
-                <div className="hud-corners-inner absolute inset-0 pointer-events-none" />
-                <div className="flex items-center justify-between border-b border-border pb-3 font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
-                  <span>OSM-1 / front panel</span>
-                  <span className="inline-flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 bg-green-500 osm-led" />
-                    local
-                  </span>
-                </div>
-                <div className="mt-4 border border-border bg-[#0b1412] p-5">
-                  <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-[#76e0a8]">
-                    <span>SSD1306 · 0x3C</span>
-                    <span>{activePanelMode.label}</span>
-                  </div>
-                  <div className="mt-8 font-mono text-2xl sm:text-3xl font-bold tracking-tight text-[#dcffe9]">
-                    {activePanelMode.readout}
-                  </div>
-                  <div className="mt-2 font-mono text-[11px] text-[#76e0a8]/70">
-                    {activePanelMode.sub}
-                  </div>
-                  <svg viewBox="0 0 300 74" className="mt-5 h-16 w-full" aria-hidden="true">
-                    <path d="M4 52 L36 50 L57 44 L80 47 L104 34 L128 38 L151 27 L174 31 L198 21 L222 26 L247 17 L274 20 L296 13" fill="none" stroke="#62e4aa" strokeWidth="1.4" className="osm-oled-trace" />
-                    <path d="M4 62 L40 60 L80 61 L120 57 L160 59 L200 55 L240 56 L296 52" fill="none" stroke="#b8f7d2" strokeWidth="0.7" opacity="0.55" className="osm-oled-trace osm-oled-delay" />
-                  </svg>
-                </div>
-                <div className="mt-4 grid grid-cols-3 gap-px border-t border-border bg-border font-mono text-[9px] uppercase tracking-[0.1em] text-muted-foreground">
-                  {[
-                    { label: "SHT31", Icon: Activity },
-                    { label: "2× ADS1115", Icon: Cpu },
-                    { label: "TCA9548A", Icon: ShieldCheck },
-                  ].map(({ label, Icon }) => (
-                    <span key={label} className="inline-flex items-center justify-center gap-1 bg-background px-2 py-2 text-center">
-                      <Icon className="h-3 w-3" /> {label}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 3. WHAT IT CAN DETECT — concrete, honest */}
+        {/* 2. WHAT IT CAN DETECT — concrete, honest */}
         <section className="border-t border-border py-20 relative">
           <span className="section-marginalia">What it detects</span>
           <div className="max-w-7xl mx-auto px-6">
@@ -372,23 +261,23 @@ export default function SmellMonitorPage() {
               {[
                 {
                   icon: Cpu,
-                  title: "Eight identical OSM-1 slots",
-                  desc: "Two rows of four upright sockets face the central channel. Any conforming gas cell or Qwiic module plugs into any slot — no rewiring and no per-slot SKU.",
+                  title: "Replaceable sensor array",
+                  desc: "Up to 6 MOX channels on a standard 4-pin connector. Sensors wear out — swap them in seconds, no shipping the unit back.",
                 },
                 {
                   icon: Wind,
                   title: "Active intake & exhaust",
-                  desc: "Three Ø6 front nostrils feed the channel; a 40 mm rear fan pulls the sample straight through. A PTFE pre-filter keeps particulates off the sensing elements.",
+                  desc: "Micro-fan pulls a constant, clean air sample across the sensors. PTFE pre-filter keeps particulates off the elements.",
                 },
                 {
                   icon: Monitor,
                   title: "Local alerting",
-                  desc: "SSD1306 OLED on 0x3C and a programmable buzzer. Status, measurement start and mute work with no phone, PC or internet.",
+                  desc: "OLED status display and a programmable buzzer. Faults surface with no phone, PC, or internet.",
                 },
                 {
                   icon: Usb,
                   title: "Connections you can program",
-                  desc: "USB-C, Wi-Fi and Bluetooth LE. Signed OTA updates with rollback; USB-C recovery stays available without opening the enclosure.",
+                  desc: "USB Serial, Wi-Fi, and Bluetooth LE. The protocol is open, so your software can talk to it directly.",
                 },
               ].map((f) => (
                 <div key={f.title} className="bg-background p-8 hex-box">
@@ -398,25 +287,7 @@ export default function SmellMonitorPage() {
                 </div>
               ))}
             </div>
-
-            <div className="hud-corners border border-border bg-background mt-6 p-5 relative">
-              <div className="hud-corners-inner absolute inset-0 pointer-events-none" />
-              <div className="coord-tag mb-3">Board map</div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px bg-border">
-                {[
-                  "ESP32-WROOM-32E",
-                  "2× ADS1115",
-                  "TCA9548A · 0x70",
-                  "SHT31 · 0x44",
-                  "SSD1306 · 0x3C",
-                  "USB-C · Qwiic ×8",
-                ].map((part) => (
-                  <span key={part} className="bg-background px-3 py-3 font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
-                    {part}
-                  </span>
-                ))}
-              </div>
-            </div>
+            
           </div>
         </section>
 
