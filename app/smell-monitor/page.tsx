@@ -1,7 +1,6 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import Link from "next/link"
 import Image from "next/image"
 import {
   ArrowDown,
@@ -10,6 +9,9 @@ import {
   GitBranch,
   Globe,
   Maximize2,
+  Pause,
+  Play,
+  RotateCcw,
   Send,
   X,
 } from "lucide-react"
@@ -19,11 +21,15 @@ import { submitSmellMonitorRequest } from "@/lib/smell-monitor-form"
 const HERO = "/smell-monitor/osm1-hero.webp"
 const EXPLODED = "/smell-monitor/osm1-exploded.webp"
 const FRONT = "/smell-monitor/osm1-front.webp"
+const INSIDE = "/smell-monitor/osm1-inside.webp"
 const ASSEMBLY = "/smell-monitor/assembly-mono.gif"
 
-const INK = "#0a0a0b"
-const CREAM = "#f2eee4"
-const SIGNAL = "#9ef0a8"
+const SEQ = Array.from(
+  { length: 30 },
+  (_, i) => `/smell-monitor/seq/osm1-explode-${String(i).padStart(2, "0")}.webp`
+)
+
+const ACCENT = "#356b43"
 
 function Eyebrow({ index, children }: { index: string; children: React.ReactNode }) {
   return (
@@ -35,12 +41,266 @@ function Eyebrow({ index, children }: { index: string; children: React.ReactNode
   )
 }
 
-function DarkEyebrow({ index, children }: { index: string; children: React.ReactNode }) {
+function CornerMarks() {
   return (
-    <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.22em] text-white/45">
-      <span className="text-white/25">{index}</span>
-      <span className="h-px w-6 bg-white/20" />
-      <span>{children}</span>
+    <>
+      <span aria-hidden className="pointer-events-none absolute left-0 top-0 h-3 w-3 border-l border-t border-foreground/30" />
+      <span aria-hidden className="pointer-events-none absolute right-0 top-0 h-3 w-3 border-r border-t border-foreground/30" />
+      <span aria-hidden className="pointer-events-none absolute bottom-0 left-0 h-3 w-3 border-b border-l border-foreground/30" />
+      <span aria-hidden className="pointer-events-none absolute bottom-0 right-0 h-3 w-3 border-b border-r border-foreground/30" />
+    </>
+  )
+}
+
+function ExplodedViewer({ onExpand }: { onExpand: (frame: number) => void }) {
+  const stageRef = useRef<HTMLDivElement>(null)
+  const rafRef = useRef<number | null>(null)
+  const frameRef = useRef(0)
+  const playingRef = useRef(false)
+  const [frame, setFrame] = useState(0)
+  const [playing, setPlaying] = useState(false)
+  const [reduced, setReduced] = useState(false)
+
+  const showFrame = (next: number) => {
+    const clamped = Math.max(0, Math.min(SEQ.length - 1, next))
+    if (clamped !== frameRef.current) {
+      frameRef.current = clamped
+      setFrame(clamped)
+    }
+  }
+
+  const stopPlayback = () => {
+    playingRef.current = false
+    setPlaying(false)
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current)
+      rafRef.current = null
+    }
+  }
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)")
+    setReduced(media.matches)
+    const onChange = () => setReduced(media.matches)
+    media.addEventListener?.("change", onChange)
+    return () => media.removeEventListener?.("change", onChange)
+  }, [])
+
+  useEffect(() => {
+    const el = stageRef.current
+    if (!el || reduced) return
+    let started = false
+    const preload = () => {
+      if (started) return
+      started = true
+      SEQ.forEach((src) => {
+        const img = new window.Image()
+        img.src = src
+      })
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          preload()
+          observer.disconnect()
+        }
+      },
+      { rootMargin: "900px 0px" }
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [reduced])
+
+  useEffect(() => {
+    if (reduced) return
+    let ticking = false
+    const update = () => {
+      ticking = false
+      const el = stageRef.current
+      if (!el) return
+      const rect = el.getBoundingClientRect()
+      const scrollable = Math.max(1, el.offsetHeight - window.innerHeight)
+      const progress = Math.max(0, Math.min(1, (64 - rect.top) / scrollable))
+      showFrame(Math.round(progress * (SEQ.length - 1)))
+    }
+    const onScroll = () => {
+      if (playingRef.current) stopPlayback()
+      if (!ticking) {
+        ticking = true
+        requestAnimationFrame(update)
+      }
+    }
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("resize", update)
+    update()
+    return () => {
+      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("resize", update)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reduced])
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
+    }
+  }, [])
+
+  const togglePlay = () => {
+    if (reduced) return
+    if (playingRef.current) {
+      stopPlayback()
+      return
+    }
+    const from = frameRef.current >= SEQ.length - 1 ? 0 : frameRef.current
+    showFrame(from)
+    playingRef.current = true
+    setPlaying(true)
+    const start = performance.now()
+    const duration = 2600
+    const step = (now: number) => {
+      if (!playingRef.current) return
+      const p = Math.min(1, (now - start) / duration)
+      const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2
+      showFrame(Math.round(from + (SEQ.length - 1 - from) * eased))
+      if (p < 1) {
+        rafRef.current = requestAnimationFrame(step)
+      } else {
+        playingRef.current = false
+        setPlaying(false)
+        rafRef.current = null
+      }
+    }
+    rafRef.current = requestAnimationFrame(step)
+  }
+
+  const phase =
+    frame < 5
+      ? "Sealed"
+      : frame < 14
+        ? "Lid released · modules lifting"
+        : frame < 23
+          ? "Carriers fanning open"
+          : "Exploded assembly"
+
+  const progress = (frame / (SEQ.length - 1)) * 100
+
+  return (
+    <div
+      ref={stageRef}
+      className={reduced ? "relative" : "relative h-[190vh] sm:h-[210vh]"}
+    >
+      <div className="sticky top-16 z-10 py-4">
+        <div className="relative overflow-hidden border border-foreground/20 bg-[#0d0d0f] text-[#f2eee4]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-3 py-2 font-mono text-[9px] uppercase tracking-[0.16em] text-white/45 sm:px-4">
+            <span className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5" style={{ backgroundColor: "#9ef0a8" }} />
+              opensmell / OSM-1
+            </span>
+            <span className="hidden sm:inline">{phase}</span>
+            <span className="tabular-nums">
+              {String(frame + 1).padStart(2, "0")} / {SEQ.length}
+            </span>
+          </div>
+
+          <div className="relative h-[min(62svh,700px)] w-full">
+            {reduced ? (
+              <Image
+                src={EXPLODED}
+                alt="Exploded view of the opensmell OSM-1: shell, lid, eight sensor modules, main board, fan and front panel"
+                fill
+                sizes="(max-width: 1280px) 100vw, 1100px"
+                className="object-contain"
+              />
+            ) : (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={SEQ[frame]}
+                  alt={`Exploded assembly of the opensmell OSM-1, frame ${frame + 1} of ${SEQ.length}`}
+                  className="absolute inset-0 h-full w-full select-none object-contain"
+                  draggable={false}
+                  decoding="async"
+                  fetchPriority={frame === 0 ? "high" : "auto"}
+                />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0d0d0f] to-transparent" />
+                <button
+                  type="button"
+                  onClick={() => onExpand(frame)}
+                  className="absolute right-3 top-3 inline-flex items-center gap-2 border border-white/20 bg-black/50 px-3 py-2 font-mono text-[9px] uppercase tracking-[0.14em] text-white/70 backdrop-blur transition-colors hover:border-white/45 hover:text-white"
+                  aria-label="Open the current exploded frame at full size"
+                >
+                  <Maximize2 className="h-3 w-3" />
+                  Inspect
+                </button>
+              </>
+            )}
+          </div>
+
+          <div className="border-t border-white/10 px-3 py-3 sm:px-4">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={togglePlay}
+                disabled={reduced}
+                className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center border border-white/25 text-white/80 transition-colors hover:border-white/60 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
+                aria-label={playing ? "Pause the exploded animation" : "Play the exploded animation"}
+              >
+                {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  showFrame(0)
+                  stopPlayback()
+                }}
+                disabled={reduced}
+                className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center border border-white/15 text-white/45 transition-colors hover:border-white/40 hover:text-white/80 disabled:cursor-not-allowed disabled:opacity-40"
+                aria-label="Reset the exploded animation"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+              </button>
+              <input
+                type="range"
+                min={0}
+                max={SEQ.length - 1}
+                value={frame}
+                disabled={reduced}
+                onChange={(event) => {
+                  stopPlayback()
+                  showFrame(Number(event.target.value))
+                }}
+                aria-label="Exploded assembly timeline"
+                aria-valuetext={`Frame ${frame + 1} of ${SEQ.length}`}
+                className="h-4 w-full cursor-pointer appearance-none bg-transparent [&::-webkit-slider-runnable-track]:h-1 [&::-webkit-slider-runnable-track]:bg-white/15 [&::-webkit-slider-thumb]:mt-[-4px] [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:bg-[#9ef0a8] [&::-moz-range-track]:h-1 [&::-moz-range-track]:bg-white/15 [&::-moz-range-thumb]:h-3 [&::-moz-range-thumb]:w-3 [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-[#9ef0a8] disabled:cursor-not-allowed disabled:opacity-40"
+              />
+              <span className="hidden flex-shrink-0 font-mono text-[8px] uppercase tracking-[0.14em] text-white/35 sm:inline">
+                {reduced ? "reduced motion" : playing ? "playing" : "scroll / drag"}
+              </span>
+            </div>
+            <div className="mt-2 h-px w-full bg-white/10">
+              <div
+                className="h-px bg-[#9ef0a8] transition-[width] duration-75"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[9px] uppercase tracking-[0.15em] text-muted-foreground">
+          <span>Fig. 02 — lid, eight modules, board, fan</span>
+          <span className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => onExpand(SEQ.length - 1)}
+              className="underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
+            >
+              Static exploded view
+            </button>
+            <span className="hidden sm:inline">Real CAD · not to scale</span>
+          </span>
+        </div>
+      </div>
     </div>
   )
 }
@@ -103,7 +363,7 @@ export default function SmellMonitorPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground overflow-x-clip">
+    <div className="min-h-screen overflow-x-clip bg-background text-foreground">
       {zoom && (
         <div
           className="fixed inset-0 z-[60] flex cursor-zoom-out items-center justify-center bg-black/95 p-4 sm:p-8"
@@ -132,51 +392,34 @@ export default function SmellMonitorPage() {
 
       <main>
         {/* ============ HERO ============ */}
-        <section
-          className="relative overflow-hidden text-[#f2eee4]"
-          style={{ backgroundColor: INK }}
-        >
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 opacity-[0.055]"
-            style={{
-              backgroundImage:
-                "linear-gradient(to right, #f2eee4 1px, transparent 1px), linear-gradient(to bottom, #f2eee4 1px, transparent 1px)",
-              backgroundSize: "80px 80px",
-              maskImage:
-                "radial-gradient(ellipse 75% 65% at 55% 45%, black 20%, transparent 78%)",
-              WebkitMaskImage:
-                "radial-gradient(ellipse 75% 65% at 55% 45%, black 20%, transparent 78%)",
-            }}
-          />
-
-          <div className="relative mx-auto max-w-7xl px-6 pb-8 pt-24 lg:pt-28">
-            <div className="flex items-center justify-between gap-6 border-b border-white/10 pb-4 font-mono text-[9px] uppercase tracking-[0.2em] text-white/40 sm:text-[10px]">
+        <section className="relative pb-0 pt-24">
+          <div className="mx-auto max-w-7xl px-6">
+            <div className="flex items-center justify-between gap-6 border-b border-foreground/20 pb-4 font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground sm:text-[10px]">
               <span>
-                <span className="sm:hidden">OSM-1 / olfaction</span>
-                <span className="hidden sm:inline">OSM-1 / environmental olfaction</span>
+                <span className="sm:hidden">opensmell / OSM-1</span>
+                <span className="hidden sm:inline">opensmell / environmental olfaction</span>
               </span>
               <span className="hidden md:block">Open hardware · pilot build</span>
-              <span className="flex items-center gap-2 text-white/55">
+              <span className="flex items-center gap-2 text-foreground/70">
                 <span
                   className="h-1.5 w-1.5 rounded-full"
-                  style={{ backgroundColor: SIGNAL, boxShadow: `0 0 10px ${SIGNAL}` }}
+                  style={{ backgroundColor: ACCENT }}
                 />
                 <span className="sm:hidden">dev</span>
                 <span className="hidden sm:inline">in development</span>
               </span>
             </div>
 
-            <div className="grid grid-cols-1 items-center gap-8 pt-10 lg:grid-cols-[0.92fr_1.08fr] lg:gap-6 lg:pt-14">
-              <div className="relative z-10 lg:pb-16">
-                <DarkEyebrow index="001">The instrument</DarkEyebrow>
+            <div className="grid grid-cols-1 items-center gap-10 pt-10 lg:grid-cols-[0.92fr_1.08fr] lg:gap-12 lg:pt-12">
+              <div className="relative z-10 lg:pb-10">
+                <Eyebrow index="001">The instrument</Eyebrow>
                 <h1 className="mt-5 text-[clamp(3.6rem,8.2vw,7rem)] font-semibold leading-[0.86] tracking-[-0.055em]">
                   Smell
                   <br />
                   Monitor
-                  <span style={{ color: SIGNAL }}>.</span>
+                  <span style={{ color: ACCENT }}>.</span>
                 </h1>
-                <p className="mt-7 max-w-md text-[15px] leading-relaxed text-white/65 sm:text-base">
+                <p className="mt-7 max-w-md text-[15px] leading-relaxed text-muted-foreground sm:text-base">
                   A continuously running chemical anomaly detector for your process.
                   Eight hot-swappable sensor slots, active airflow, and a local
                   display — in a box you can open, repair, and reprogram.
@@ -187,61 +430,69 @@ export default function SmellMonitorPage() {
                     onClick={scrollToContact}
                     data-umami-event="waitlist_open"
                     data-umami-event-placement="smell_monitor_page"
-                    className="group inline-flex h-11 items-center justify-center gap-3 px-6 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#0a0a0b] transition-colors hover:bg-white"
-                    style={{ backgroundColor: CREAM }}
+                    className="hud-btn hud-btn-primary h-11 px-6"
                   >
                     Join the waitlist
-                    <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    <ArrowUpRight className="h-4 w-4" />
                   </button>
-                  <a
-                    href="#inside"
-                    className="inline-flex h-11 items-center justify-center gap-3 border border-white/25 px-6 font-mono text-[10px] uppercase tracking-[0.14em] text-white/80 transition-colors hover:border-white/60 hover:text-white"
-                  >
+                  <a href="#inside" className="hud-btn hud-btn-outline h-11 px-6">
                     Look inside
                     <ArrowDown className="h-4 w-4" />
                   </a>
                 </div>
 
-                <p className="mt-7 font-mono text-[9px] uppercase leading-relaxed tracking-[0.18em] text-white/35 sm:text-[10px]">
+                <p className="mt-7 font-mono text-[9px] uppercase leading-relaxed tracking-[0.18em] text-muted-foreground sm:text-[10px]">
                   Open firmware · Open protocol ·{" "}
                   <a
                     href="https://github.com/OpenSmell/smell-monitor"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-white/55 underline decoration-white/25 underline-offset-4 transition-colors hover:text-white"
+                    className="text-foreground underline decoration-border underline-offset-4 transition-colors hover:text-muted-foreground"
                   >
                     Open hardware
                   </a>
                 </p>
               </div>
 
-              <figure className="relative -mx-6 lg:mx-0">
-                <Image
-                  src={HERO}
-                  alt="OSM-1 smell monitor, closed, showing its OLED status display, four front buttons and three intake nostrils"
-                  width={2000}
-                  height={1500}
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="h-auto w-full"
-                />
-                <div
-                  aria-hidden
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0a0a0b] to-transparent"
-                />
-                <div
-                  aria-hidden
-                  className="pointer-events-none absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-[#0a0a0b]/80 to-transparent lg:w-10"
-                />
-                <figcaption className="absolute bottom-2 right-4 font-mono text-[9px] uppercase tracking-[0.18em] text-white/40">
-                  Fig. 01 — OSM-1, closed
+              <figure className="relative">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setZoom({
+                      src: HERO,
+                      alt: "opensmell OSM-1 smell monitor, closed, showing its OLED status display, four front buttons and three intake nostrils",
+                    })
+                  }
+                  className="group relative block w-full cursor-zoom-in border border-foreground/15 bg-[#0d0d0f] p-2 text-left sm:p-3"
+                  aria-label="Open the OSM-1 hero render at full size"
+                >
+                  <Image
+                    src={HERO}
+                    alt="opensmell OSM-1 smell monitor, closed, showing its OLED status display, four front buttons and three intake nostrils"
+                    width={1600}
+                    height={1200}
+                    priority
+                    sizes="(max-width: 1024px) 100vw, 52vw"
+                    className="h-auto w-full"
+                  />
+                  <span className="absolute left-4 top-4 font-mono text-[9px] uppercase tracking-[0.16em] text-white/50">
+                    OSM-1 / pilot
+                  </span>
+                  <span className="absolute bottom-4 right-4 inline-flex items-center gap-2 border border-white/15 bg-black/40 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-white/60 opacity-0 backdrop-blur transition-opacity group-hover:opacity-100">
+                    <Maximize2 className="h-3 w-3" />
+                    Inspect
+                  </span>
+                </button>
+                <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
+                  <span>Fig. 01 — SMELL MONITOR, closed</span>
+                  <span>122 × 114 × 60 mm</span>
                 </figcaption>
               </figure>
             </div>
           </div>
 
-          <div className="relative border-t border-white/10">
-            <dl className="mx-auto grid max-w-7xl grid-cols-2 divide-x divide-white/10 border-x border-white/10 px-0 md:grid-cols-4">
+          <div className="mt-12 border-t border-foreground/20">
+            <dl className="mx-auto grid max-w-7xl grid-cols-2 divide-x divide-foreground/15 border-x border-foreground/15 px-0 md:grid-cols-4">
               {[
                 ["122 × 114 × 60 mm", "PETG enclosure"],
                 ["8", "identical sensor slots"],
@@ -249,10 +500,10 @@ export default function SmellMonitorPage() {
                 ["0.57 L", "actively purged cavity"],
               ].map(([value, label]) => (
                 <div key={label} className="px-5 py-5 sm:px-6">
-                  <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-white/35">
+                  <dt className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
                     {label}
                   </dt>
-                  <dd className="mt-1.5 text-sm font-medium tracking-tight text-white/90 sm:text-base">
+                  <dd className="mt-1.5 text-sm font-medium tracking-tight text-foreground sm:text-base">
                     {value}
                   </dd>
                 </div>
@@ -384,63 +635,53 @@ export default function SmellMonitorPage() {
                 </div>
               </div>
 
-              <div
-                className="relative overflow-hidden p-7 text-[#f2eee4] sm:p-9"
-                style={{ backgroundColor: INK }}
-              >
-                <div
-                  aria-hidden
-                  className="pointer-events-none absolute inset-0 opacity-[0.07]"
-                  style={{
-                    backgroundImage:
-                      "linear-gradient(to right, #f2eee4 1px, transparent 1px), linear-gradient(to bottom, #f2eee4 1px, transparent 1px)",
-                    backgroundSize: "32px 32px",
-                  }}
-                />
-                <div className="relative">
-                  <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.18em] text-white/40">
-                    <span>Validation / public dataset</span>
-                    <span>838K samples</span>
-                  </div>
-
-                  <div className="mt-7 flex items-end gap-3">
-                    <div className="text-[clamp(3.5rem,8vw,5.5rem)] font-semibold leading-none tracking-[-0.06em]">
-                      93.3
-                      <span className="text-[0.38em] align-top">%</span>
-                    </div>
-                    <div className="pb-2 font-mono text-[10px] uppercase leading-relaxed tracking-[0.12em] text-white/40">
-                      classification
-                      <br />
-                      accuracy
-                    </div>
-                  </div>
-
-                  <div className="mt-8 space-y-4">
-                    <div>
-                      <div className="flex items-baseline justify-between font-mono text-[9px] uppercase tracking-[0.16em]">
-                        <span className="text-white/65">With correction</span>
-                        <span className="text-white/90">93.3%</span>
-                      </div>
-                      <div className="mt-2 h-2 bg-white/10">
-                        <div className="h-full" style={{ width: "93.3%", backgroundColor: SIGNAL }} />
-                      </div>
-                    </div>
-                    <div>
-                      <div className="flex items-baseline justify-between font-mono text-[9px] uppercase tracking-[0.16em]">
-                        <span className="text-white/40">Without correction</span>
-                        <span className="text-white/50">71.4%</span>
-                      </div>
-                      <div className="mt-2 h-2 bg-white/10">
-                        <div className="h-full bg-white/30" style={{ width: "71.4%" }} />
-                      </div>
-                    </div>
-                  </div>
-
-                  <p className="mt-7 border-t border-white/10 pt-4 text-xs leading-relaxed text-white/45">
-                    Same 838,000 samples. Same sensors. Only the software changed.
-                    Public dataset: 59 food types across 10 MOX sensors.
-                  </p>
+              <div className="relative border border-foreground/20 bg-card p-7 sm:p-9">
+                <CornerMarks />
+                <div className="flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
+                  <span>Validation / public dataset</span>
+                  <span>838K samples</span>
                 </div>
+
+                <div className="mt-7 flex items-end gap-3">
+                  <div className="text-[clamp(3.5rem,8vw,5.5rem)] font-semibold leading-none tracking-[-0.06em]">
+                    93.3
+                    <span className="text-[0.38em] align-top">%</span>
+                  </div>
+                  <div className="pb-2 font-mono text-[10px] uppercase leading-relaxed tracking-[0.12em] text-muted-foreground">
+                    classification
+                    <br />
+                    accuracy
+                  </div>
+                </div>
+
+                <div className="mt-8 space-y-4">
+                  <div>
+                    <div className="flex items-baseline justify-between font-mono text-[9px] uppercase tracking-[0.16em]">
+                      <span className="flex items-center gap-2 text-foreground/70">
+                        <span className="h-1.5 w-1.5" style={{ backgroundColor: ACCENT }} />
+                        With correction
+                      </span>
+                      <span className="text-foreground">93.3%</span>
+                    </div>
+                    <div className="mt-2 h-2 bg-foreground/10">
+                      <div className="h-full bg-foreground" style={{ width: "93.3%" }} />
+                    </div>
+                  </div>
+                  <div>
+                    <div className="flex items-baseline justify-between font-mono text-[9px] uppercase tracking-[0.16em]">
+                      <span className="text-muted-foreground">Without correction</span>
+                      <span className="text-muted-foreground">71.4%</span>
+                    </div>
+                    <div className="mt-2 h-2 bg-foreground/10">
+                      <div className="h-full bg-foreground/30" style={{ width: "71.4%" }} />
+                    </div>
+                  </div>
+                </div>
+
+                <p className="mt-7 border-t border-border pt-4 text-xs leading-relaxed text-muted-foreground">
+                  Same 838,000 samples. Same sensors. Only the software changed.
+                  Public dataset: 59 food types across 10 MOX sensors.
+                </p>
               </div>
             </div>
           </div>
@@ -497,60 +738,37 @@ export default function SmellMonitorPage() {
         </section>
 
         {/* ============ INSIDE ============ */}
-        <section
-          id="inside"
-          className="relative scroll-mt-16 overflow-hidden py-20 text-[#f2eee4] sm:py-24"
-          style={{ backgroundColor: INK }}
-        >
+        <section id="inside" className="relative scroll-mt-16 border-b border-border py-20 sm:py-24">
           <div className="mx-auto max-w-7xl px-6">
             <div className="grid items-end gap-8 lg:grid-cols-[1fr_0.8fr]">
               <div>
-                <DarkEyebrow index="005">Inside OSM-1</DarkEyebrow>
+                <Eyebrow index="005">Inside OSM-1</Eyebrow>
                 <h2 className="mt-4 max-w-xl text-3xl font-semibold leading-[1.02] tracking-[-0.035em] sm:text-4xl">
                   Eight slots.
                   <br />
                   One open contract.
                 </h2>
               </div>
-              <p className="max-w-md text-sm leading-relaxed text-white/55 lg:justify-self-end">
+              <p className="max-w-md text-sm leading-relaxed text-muted-foreground lg:justify-self-end">
                 Every slot is identical: a keyed 5 V gas-cell socket and a 3.3 V
                 Qwiic port, side by side. Put any OSM-1 module in any slot; the
                 host decides what it means.
               </p>
             </div>
 
-            <figure className="mt-10">
-              <button
-                type="button"
-                onClick={() =>
-                  setZoom({
-                    src: EXPLODED,
-                    alt: "Exploded view of OSM-1 showing eight sensor carriers with real vendor sensor breakouts, the main PCB, fan and enclosure",
-                  })
-                }
-                className="group relative block w-full cursor-zoom-in border border-white/10 bg-[#0d0d0f] text-left"
-                aria-label="Open the exploded OSM-1 view at full size"
-              >
-                <Image
-                  src={EXPLODED}
-                  alt="Exploded view of OSM-1 showing eight sensor carriers with real vendor sensor breakouts, the main PCB, fan and enclosure"
-                  width={2200}
-                  height={1650}
-                  sizes="(max-width: 1280px) 100vw, 1280px"
-                  className="h-auto w-full"
-                />
-                <span className="absolute right-3 top-3 inline-flex items-center gap-2 border border-white/20 bg-black/50 px-3 py-2 font-mono text-[9px] uppercase tracking-[0.16em] text-white/70 backdrop-blur transition-colors group-hover:border-white/40 group-hover:text-white">
-                  <Maximize2 className="h-3 w-3" />
-                  Full size
-                </span>
-              </button>
-              <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-white/35">
-                <span>Fig. 02 — carriers, board and fan</span>
-                <span>Example OSM-1 modules shown / not to scale</span>
-              </figcaption>
-            </figure>
+            <ExplodedViewer
+              onExpand={(index) =>
+                setZoom({
+                  src: index >= SEQ.length - 1 ? EXPLODED : SEQ[index],
+                  alt:
+                    index >= SEQ.length - 1
+                      ? "Exploded view of the opensmell OSM-1 showing the shell, lid, eight sensor modules, main board, fan and front panel"
+                      : `Exploded assembly of the opensmell OSM-1, frame ${index + 1}`,
+                })
+              }
+            />
 
-            <div className="mt-12 grid gap-x-10 gap-y-8 border-t border-white/10 pt-8 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-12 grid gap-x-10 gap-y-8 border-t border-border pt-8 sm:grid-cols-2 lg:grid-cols-4">
               {[
                 {
                   title: "8 identical slots",
@@ -570,51 +788,118 @@ export default function SmellMonitorPage() {
                 },
               ].map((item, index) => (
                 <div key={item.title}>
-                  <div className="font-mono text-[9px] uppercase tracking-[0.18em] text-white/30">
+                  <div className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
                     0{index + 1}
                   </div>
-                  <h3 className="mt-3 text-sm font-semibold tracking-tight text-white/90">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 text-xs leading-relaxed text-white/45">{item.desc}</p>
+                  <h3 className="mt-3 text-sm font-semibold tracking-tight">{item.title}</h3>
+                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{item.desc}</p>
                 </div>
               ))}
             </div>
 
-            <div className="mt-16 grid items-center gap-10 border-t border-white/10 pt-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
-              <figure className="relative">
+            <figure className="mt-14 grid items-start gap-6 border-t border-border pt-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
+              <button
+                type="button"
+                onClick={() =>
+                  setZoom({
+                    src: INSIDE,
+                    alt: "opensmell OSM-1 cavity with the lid off, showing the real pilot configuration: MQ-135, MQ-136, MiCS-6814 and ZE03-C2H4 modules on the left wall, SCD40 on the right, and the main board below",
+                  })
+                }
+                className="group relative block w-full cursor-zoom-in border border-foreground/15 bg-[#0d0d0f] p-2 text-left"
+                aria-label="Open the installed interior view at full size"
+              >
                 <Image
-                  src={FRONT}
-                  alt="OSM-1 front panel close-up with OLED status display, four control buttons and three intake nostrils"
-                  width={1800}
-                  height={940}
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="h-auto w-full border border-white/10"
+                  src={INSIDE}
+                  alt="opensmell OSM-1 cavity with the lid off, showing the real pilot configuration: MQ-135, MQ-136, MiCS-6814 and ZE03-C2H4 modules on the left wall, SCD40 on the right, and the main board below"
+                  width={1600}
+                  height={1200}
+                  sizes="(max-width: 1024px) 100vw, 58vw"
+                  className="h-auto w-full"
                 />
-                <figcaption className="mt-3 font-mono text-[9px] uppercase tracking-[0.16em] text-white/35">
-                  Fig. 03 — display, four buttons, three Ø6 mm nostrils
+                <span className="absolute right-3 top-3 inline-flex items-center gap-2 border border-white/15 bg-black/40 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-white/60 backdrop-blur transition-colors group-hover:border-white/40 group-hover:text-white">
+                  <Maximize2 className="h-3 w-3" />
+                  Inspect
+                </span>
+              </button>
+              <figcaption className="lg:pt-2">
+                <div className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
+                  Fig. 03 — installed, lid off
+                </div>
+                <h3 className="mt-3 text-xl font-semibold tracking-tight sm:text-2xl">
+                  The pilot build, exactly as it ships.
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                  Left wall: MQ-135, MQ-136, MiCS-6814 and ZE03-C2H4. Right wall:
+                  SCD40 at station 24, with three slots left open for your
+                  chemistry. Every module stands upright and faces into the sample
+                  channel — the real pose from the module standard, not a flat
+                  carrier approximation.
+                </p>
+                <p className="mt-3 font-mono text-[9px] uppercase leading-relaxed tracking-[0.14em] text-muted-foreground/80">
+                  Real vendor sensor envelopes · KiCad board export
+                </p>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        {/* ============ LOCAL FIRST ============ */}
+        <section className="border-b border-border py-20 sm:py-24">
+          <div className="mx-auto max-w-7xl px-6">
+            <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
+              <figure>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setZoom({
+                      src: FRONT,
+                      alt: "opensmell OSM-1 front panel close-up with the sealed OLED status display, four control buttons, sealed UI harness grommet and three intake nostrils",
+                    })
+                  }
+                  className="group relative block w-full cursor-zoom-in border border-foreground/15 bg-[#0d0d0f] p-2 text-left"
+                  aria-label="Open the front panel render at full size"
+                >
+                  <Image
+                    src={FRONT}
+                    alt="opensmell OSM-1 front panel close-up with the sealed OLED status display, four control buttons, sealed UI harness grommet and three intake nostrils"
+                    width={1600}
+                    height={1000}
+                    sizes="(max-width: 1024px) 100vw, 52vw"
+                    className="h-auto w-full"
+                  />
+                  <span className="absolute right-3 top-3 inline-flex items-center gap-2 border border-white/15 bg-black/40 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-white/60 backdrop-blur transition-colors group-hover:border-white/40 group-hover:text-white">
+                    <Maximize2 className="h-3 w-3" />
+                    Inspect
+                  </span>
+                </button>
+                <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
+                  <span>Fig. 04 — display, four buttons, three Ø6 mm nostrils</span>
+                  <span>Sealed harness grommet</span>
                 </figcaption>
               </figure>
 
               <div>
-                <DarkEyebrow index="006">Local first</DarkEyebrow>
+                <Eyebrow index="006">Local first</Eyebrow>
                 <h3 className="mt-4 max-w-md text-2xl font-semibold leading-tight tracking-[-0.03em] sm:text-3xl">
                   No phone. No cloud. No app required.
                 </h3>
-                <p className="mt-4 max-w-md text-sm leading-relaxed text-white/55">
+                <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
                   The front panel carries a sealed 0.96″ OLED, four buttons, and a
                   status LED. Baseline, measurement, and fault states are visible
                   from across the room — even when nothing is connected.
                 </p>
-                <div className="mt-7 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-white/10 pt-5 font-mono text-[9px] uppercase tracking-[0.14em] text-white/40">
+                <div className="mt-7 grid grid-cols-2 gap-x-6 gap-y-3 border-t border-border pt-5 font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
                   <span>MEASURE / OK</span>
                   <span>MENU / BACK</span>
                   <span>BOOT</span>
                   <span>RESET / EN</span>
                 </div>
-                <p className="mt-5 text-xs leading-relaxed text-white/35">
-                  The display and buttons sit outside the sample path, behind their
-                  own gasket.
+                <p className="mt-5 text-xs leading-relaxed text-muted-foreground">
+                  The display, buttons, and the sealed UI harness grommet sit
+                  outside the sample path, behind their own gasket. The front of
+                  the box reads <span className="text-foreground">SMELL MONITOR</span>;
+                  the model number is OSM-1.
                 </p>
               </div>
             </div>
@@ -630,7 +915,7 @@ export default function SmellMonitorPage() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={ASSEMBLY}
-                  alt="Parametric OpenSmell assembly animation showing the shell, carriers, board and airflow"
+                  alt="Parametric opensmell assembly animation showing the shell, sensor modules, board and airflow"
                   className="h-auto w-full"
                   loading="lazy"
                 />
@@ -646,7 +931,7 @@ export default function SmellMonitorPage() {
                   Drawn, checked, and built as one assembly.
                 </h2>
                 <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-muted-foreground">
-                  The enclosure, carriers, airflow path, and front panel come from
+                  The enclosure, modules, airflow path, and front panel come from
                   the same parametric model. Dimensions are machine-checked. The
                   animation is the assembly — not an artist&apos;s impression of one.
                 </p>
@@ -683,15 +968,15 @@ export default function SmellMonitorPage() {
         </section>
 
         {/* ============ DEVELOPER PLATFORM ============ */}
-        <section className="relative overflow-hidden py-20 text-[#f2eee4] sm:py-24" style={{ backgroundColor: INK }}>
+        <section className="relative border-b border-border py-20 sm:py-24">
           <div className="mx-auto max-w-7xl px-6">
             <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
               <div>
-                <DarkEyebrow index="008">Developer platform</DarkEyebrow>
+                <Eyebrow index="008">Developer platform</Eyebrow>
                 <h2 className="mt-4 max-w-md text-3xl font-semibold leading-[1.02] tracking-[-0.035em] sm:text-4xl">
                   Read it. Stream it. Teach it your normal.
                 </h2>
-                <p className="mt-5 max-w-md text-sm leading-relaxed text-white/55">
+                <p className="mt-5 max-w-md text-sm leading-relaxed text-muted-foreground">
                   The raw record is the contract: every AO, ADC and DO value, plus
                   temperature and humidity, with slot and wall attached. Profiles
                   add interpretation later — the device never hides the raw signal.
@@ -706,8 +991,8 @@ export default function SmellMonitorPage() {
                     "Read everything through an open SDK and protocol",
                     "Contribute sensor drivers, profiles, and code",
                   ].map((item) => (
-                    <li key={item} className="flex items-start gap-3 text-sm leading-relaxed text-white/55">
-                      <span className="mt-1.5 h-1 w-1 flex-shrink-0" style={{ backgroundColor: SIGNAL }} />
+                    <li key={item} className="flex items-start gap-3 text-sm leading-relaxed text-muted-foreground">
+                      <span className="mt-1.5 h-1 w-1 flex-shrink-0" style={{ backgroundColor: ACCENT }} />
                       {item}
                     </li>
                   ))}
@@ -718,7 +1003,7 @@ export default function SmellMonitorPage() {
                     href="https://github.com/OpenSmell/opensmell"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-11 items-center justify-center gap-3 border border-white/25 px-5 font-mono text-[10px] uppercase tracking-[0.14em] text-white/80 transition-colors hover:border-white/60 hover:text-white"
+                    className="hud-btn hud-btn-outline h-11 px-5"
                   >
                     <GitBranch className="h-4 w-4" />
                     View the SDK
@@ -727,7 +1012,7 @@ export default function SmellMonitorPage() {
                     href="https://mox.opensmell.xyz"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-11 items-center justify-center gap-3 border border-white/25 px-5 font-mono text-[10px] uppercase tracking-[0.14em] text-white/80 transition-colors hover:border-white/60 hover:text-white"
+                    className="hud-btn hud-btn-outline h-11 px-5"
                   >
                     <Globe className="h-4 w-4" />
                     Try Osmograph
@@ -735,11 +1020,11 @@ export default function SmellMonitorPage() {
                 </div>
               </div>
 
-              <div className="border border-white/10 bg-[#0d0d0f]">
-                <div className="flex items-center justify-between border-b border-white/10 px-5 py-3 font-mono text-[9px] uppercase tracking-[0.16em] text-white/40">
+              <div className="border border-foreground/20 bg-card">
+                <div className="flex items-center justify-between border-b border-border px-5 py-3 font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
                   <span>Quick start / Python</span>
                   <span className="flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: SIGNAL }} />
+                    <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: ACCENT }} />
                     connected
                   </span>
                 </div>
@@ -754,29 +1039,29 @@ export default function SmellMonitorPage() {
                       "Train a detector with one click",
                     ].map((step, index) => (
                       <li key={step} className="flex items-start gap-3">
-                        <span className="font-mono text-[9px] text-white/30">
+                        <span className="font-mono text-[9px] text-muted-foreground">
                           0{index + 1}
                         </span>
-                        <span className="text-xs leading-relaxed text-white/55">{step}</span>
+                        <span className="text-xs leading-relaxed text-muted-foreground">{step}</span>
                       </li>
                     ))}
                   </ol>
 
-                  <div className="border-l border-white/10 pl-0 sm:pl-6">
-                    <div className="font-mono text-[9px] uppercase tracking-[0.16em] text-white/30">
+                  <div className="border-t border-border pt-5 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
+                    <div className="font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
                       pip install opensmell
                     </div>
-                    <pre className="mt-3 overflow-x-auto font-mono text-[11px] leading-relaxed text-white/55">
-                      <span className="text-white/80">from</span> opensmell{" "}
-                      <span className="text-white/80">import</span> monitor{"\n\n"}
+                    <pre className="mt-3 overflow-x-auto font-mono text-[11px] leading-relaxed text-muted-foreground">
+                      <span className="text-foreground">from</span> opensmell{" "}
+                      <span className="text-foreground">import</span> monitor{"\n\n"}
                       device = monitor.
-                      <span className="text-white/80">connect</span>(
-                      <span style={{ color: SIGNAL }}>&quot;BLE&quot;</span>){"\n"}
+                      <span className="text-foreground">connect</span>(
+                      <span style={{ color: ACCENT }}>&quot;BLE&quot;</span>){"\n"}
                       device.
-                      <span className="text-white/80">stream</span>(
-                      <span className="text-white/80">callback</span>=on_anomaly)
+                      <span className="text-foreground">stream</span>(
+                      <span className="text-foreground">callback</span>=on_anomaly)
                     </pre>
-                    <p className="mt-5 border-t border-white/10 pt-3 text-[10px] leading-relaxed text-white/30">
+                    <p className="mt-5 border-t border-border pt-3 text-[10px] leading-relaxed text-muted-foreground">
                       Same protocol over USB, Wi-Fi, or BLE. Raw values are never
                       replaced by derived ones.
                     </p>
@@ -867,7 +1152,7 @@ export default function SmellMonitorPage() {
                 {[
                   {
                     q: "What ships in the pilot build?",
-                    a: "The pilot build is configured with MQ-135, MQ-136, MICS-6814, ZE03-C2H4, and SCD40 modules, plus the on-board SHT31 temperature and humidity reference. The remaining slots are free for your chemistry.",
+                    a: "The pilot build is configured with MQ-135, MQ-136, MiCS-6814, ZE03-C2H4, and SCD40 modules, plus the on-board SHT31 temperature and humidity reference. The remaining slots are free for your chemistry.",
                   },
                   {
                     q: "How often do sensors need replacing?",
@@ -911,51 +1196,34 @@ export default function SmellMonitorPage() {
         </section>
 
         {/* ============ WAITLIST ============ */}
-        <section
-          id="waitlist"
-          ref={contactRef}
-          className="relative scroll-mt-16 overflow-hidden py-20 text-[#f2eee4] sm:py-24"
-          style={{ backgroundColor: INK }}
-        >
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 opacity-[0.06]"
-            style={{
-              backgroundImage:
-                "linear-gradient(to right, #f2eee4 1px, transparent 1px), linear-gradient(to bottom, #f2eee4 1px, transparent 1px)",
-              backgroundSize: "64px 64px",
-              maskImage: "radial-gradient(ellipse 70% 80% at 30% 30%, black, transparent 75%)",
-              WebkitMaskImage: "radial-gradient(ellipse 70% 80% at 30% 30%, black, transparent 75%)",
-            }}
-          />
-
-          <div className="relative mx-auto max-w-7xl px-6">
+        <section id="waitlist" ref={contactRef} className="relative scroll-mt-16 py-20 sm:py-24">
+          <div className="mx-auto max-w-7xl px-6">
             <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
               <div>
-                <DarkEyebrow index="011">Pilot program</DarkEyebrow>
+                <Eyebrow index="011">Pilot program</Eyebrow>
                 <h2 className="mt-4 max-w-md text-3xl font-semibold leading-[1.02] tracking-[-0.035em] sm:text-4xl">
                   Put an instrument next to your process.
                 </h2>
-                <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/55">
+                <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">
                   Pilot units are in build. Tell us what you need to watch and
                   we&apos;ll contact you when a unit is ready.
                 </p>
 
-                <div className="mt-8 space-y-3 border-t border-white/10 pt-5">
+                <div className="mt-8 space-y-3 border-t border-border pt-5">
                   {[
                     "We reply when a pilot unit is available",
                     "No newsletter, no automated drip",
                     "Your process notes stay with the engineering team",
                   ].map((item) => (
-                    <div key={item} className="flex items-start gap-3 text-xs leading-relaxed text-white/45">
-                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" style={{ color: SIGNAL }} />
+                    <div key={item} className="flex items-start gap-3 text-xs leading-relaxed text-muted-foreground">
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" style={{ color: ACCENT }} />
                       {item}
                     </div>
                   ))}
                 </div>
 
-                <div className="mt-8 border-t border-white/10 pt-5">
-                  <div className="font-mono text-[9px] uppercase tracking-[0.18em] text-white/30">
+                <div className="mt-8 border-t border-border pt-5">
+                  <div className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
                     What happens next
                   </div>
                   <div className="mt-4 space-y-3">
@@ -964,8 +1232,8 @@ export default function SmellMonitorPage() {
                       ["02", "We match a sensor mix and baseline procedure to it."],
                       ["03", "A pilot unit ships with the starter set installed."],
                     ].map(([step, text]) => (
-                      <div key={step} className="flex items-start gap-3 text-[11px] leading-relaxed text-white/45">
-                        <span className="w-4 flex-shrink-0 font-mono text-white/25">{step}</span>
+                      <div key={step} className="flex items-start gap-3 text-[11px] leading-relaxed text-muted-foreground">
+                        <span className="w-4 flex-shrink-0 font-mono text-muted-foreground/60">{step}</span>
                         <span>{text}</span>
                       </div>
                     ))}
@@ -975,10 +1243,10 @@ export default function SmellMonitorPage() {
 
               <div>
                 {formSubmitted ? (
-                  <div className="border border-white/15 bg-white/[0.03] p-10 text-center sm:p-12">
-                    <CheckCircle2 className="mx-auto mb-4 h-12 w-12" style={{ color: SIGNAL }} />
+                  <div className="border border-foreground/20 bg-card p-10 text-center sm:p-12">
+                    <CheckCircle2 className="mx-auto mb-4 h-12 w-12" style={{ color: ACCENT }} />
                     <h3 className="text-lg font-semibold">You&apos;re on the list</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-white/50">
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                       Thanks — we&apos;ll email you when pilot units are ready to ship.
                     </p>
                   </div>
@@ -991,11 +1259,11 @@ export default function SmellMonitorPage() {
                         trackEvent("waitlist_form_start", { placement: "smell_monitor_page" })
                       }
                     }}
-                    className="border border-white/15 bg-white/[0.03] p-6 sm:p-8"
+                    className="border border-foreground/20 bg-card p-6 sm:p-8"
                   >
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                       <div>
-                        <label htmlFor="sm-name" className="mb-2 block font-mono text-[9px] uppercase tracking-[0.16em] text-white/45">
+                        <label htmlFor="sm-name" className="mb-2 block font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
                           Name
                         </label>
                         <input
@@ -1004,25 +1272,25 @@ export default function SmellMonitorPage() {
                           type="text"
                           required
                           autoComplete="name"
-                          className="w-full border border-white/15 bg-transparent px-4 py-3 text-sm text-white transition-colors placeholder:text-white/25 focus:border-[#9ef0a8] focus:outline-none"
+                          className="w-full border border-foreground/20 bg-background px-4 py-3 text-sm text-foreground transition-colors placeholder:text-muted-foreground/60 focus:border-foreground focus:outline-none"
                         />
                       </div>
                       <div>
-                        <label htmlFor="sm-company" className="mb-2 block font-mono text-[9px] uppercase tracking-[0.16em] text-white/45">
-                          Company <span className="normal-case tracking-normal text-white/25">(optional)</span>
+                        <label htmlFor="sm-company" className="mb-2 block font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
+                          Company <span className="normal-case tracking-normal text-muted-foreground/60">(optional)</span>
                         </label>
                         <input
                           id="sm-company"
                           name="company"
                           type="text"
                           autoComplete="organization"
-                          className="w-full border border-white/15 bg-transparent px-4 py-3 text-sm text-white transition-colors placeholder:text-white/25 focus:border-[#9ef0a8] focus:outline-none"
+                          className="w-full border border-foreground/20 bg-background px-4 py-3 text-sm text-foreground transition-colors placeholder:text-muted-foreground/60 focus:border-foreground focus:outline-none"
                         />
                       </div>
                     </div>
 
                     <div className="mt-5">
-                      <label htmlFor="sm-email" className="mb-2 block font-mono text-[9px] uppercase tracking-[0.16em] text-white/45">
+                      <label htmlFor="sm-email" className="mb-2 block font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
                         Email address
                       </label>
                       <input
@@ -1031,12 +1299,12 @@ export default function SmellMonitorPage() {
                         type="email"
                         required
                         autoComplete="email"
-                        className="w-full border border-white/15 bg-transparent px-4 py-3 text-sm text-white transition-colors placeholder:text-white/25 focus:border-[#9ef0a8] focus:outline-none"
+                        className="w-full border border-foreground/20 bg-background px-4 py-3 text-sm text-foreground transition-colors placeholder:text-muted-foreground/60 focus:border-foreground focus:outline-none"
                       />
                     </div>
 
                     <div className="mt-5">
-                      <label htmlFor="sm-process" className="mb-2 block font-mono text-[9px] uppercase tracking-[0.16em] text-white/45">
+                      <label htmlFor="sm-process" className="mb-2 block font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
                         What process are you trying to monitor?
                       </label>
                       <input
@@ -1045,12 +1313,12 @@ export default function SmellMonitorPage() {
                         type="text"
                         required
                         placeholder="e.g. fermentation, VOC monitoring, cold-chain, breath research"
-                        className="w-full border border-white/15 bg-transparent px-4 py-3 text-sm text-white transition-colors placeholder:text-white/25 focus:border-[#9ef0a8] focus:outline-none"
+                        className="w-full border border-foreground/20 bg-background px-4 py-3 text-sm text-foreground transition-colors placeholder:text-muted-foreground/60 focus:border-foreground focus:outline-none"
                       />
                     </div>
 
                     <div className="mt-5">
-                      <label htmlFor="sm-units" className="mb-2 block font-mono text-[9px] uppercase tracking-[0.16em] text-white/45">
+                      <label htmlFor="sm-units" className="mb-2 block font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
                         How many units are you considering?
                       </label>
                       <input
@@ -1062,7 +1330,7 @@ export default function SmellMonitorPage() {
                         value={unitCount}
                         onChange={(e) => setUnitCount(e.target.value)}
                         placeholder="e.g. 1, 5, 10"
-                        className="w-full border border-white/15 bg-transparent px-4 py-3 text-sm text-white transition-colors placeholder:text-white/25 focus:border-[#9ef0a8] focus:outline-none"
+                        className="w-full border border-foreground/20 bg-background px-4 py-3 text-sm text-foreground transition-colors placeholder:text-muted-foreground/60 focus:border-foreground focus:outline-none"
                       />
                       <div className="mt-3 flex flex-wrap gap-2">
                         {["1", "5", "10", "25"].map((n) => (
@@ -1072,8 +1340,8 @@ export default function SmellMonitorPage() {
                             onClick={() => setUnitCount(n)}
                             className={`border px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.12em] transition-colors ${
                               unitCount === n
-                                ? "border-[#9ef0a8] text-[#9ef0a8]"
-                                : "border-white/15 text-white/40 hover:border-white/40 hover:text-white/80"
+                                ? "border-foreground bg-foreground text-background"
+                                : "border-foreground/20 text-muted-foreground hover:border-foreground/50 hover:text-foreground"
                             }`}
                           >
                             {n} unit{n !== "1" ? "s" : ""}
@@ -1083,7 +1351,7 @@ export default function SmellMonitorPage() {
                     </div>
 
                     {submitError && (
-                      <p role="alert" className="mt-5 text-sm leading-relaxed text-red-300">
+                      <p role="alert" className="mt-5 text-sm leading-relaxed text-destructive">
                         {submitError}
                       </p>
                     )}
@@ -1093,13 +1361,12 @@ export default function SmellMonitorPage() {
                       data-umami-event="waitlist_submit_click"
                       data-umami-event-placement="smell_monitor_page"
                       disabled={submitting}
-                      className="mt-6 inline-flex h-11 w-full items-center justify-center gap-3 px-6 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#0a0a0b] transition-colors hover:bg-white disabled:opacity-50 sm:w-auto"
-                      style={{ backgroundColor: CREAM }}
+                      className="hud-btn hud-btn-primary mt-6 h-11 w-full px-6 sm:w-auto"
                     >
                       <Send className="h-4 w-4" />
                       {submitting ? "Submitting..." : "Join the waitlist"}
                     </button>
-                    <p className="mt-4 font-mono text-[9px] uppercase tracking-[0.12em] text-white/25">
+                    <p className="mt-4 font-mono text-[9px] uppercase tracking-[0.12em] text-muted-foreground/70">
                       Open hardware · pilot units · 2026
                     </p>
                   </form>
