@@ -9,25 +9,16 @@ import {
   GitBranch,
   Globe,
   Maximize2,
-  Pause,
-  Play,
-  RotateCcw,
   Send,
   X,
 } from "lucide-react"
 import { trackEvent } from "@/lib/analytics"
 import { submitSmellMonitorRequest } from "@/lib/smell-monitor-form"
+import Osm1Viewer from "./osm1-viewer"
 
-const HERO = "/smell-monitor/osm1-hero.webp"
-const EXPLODED = "/smell-monitor/osm1-exploded.webp"
-const FRONT = "/smell-monitor/osm1-front.webp"
-const INSIDE = "/smell-monitor/osm1-inside.webp"
+const FRONT = "/smell-monitor/osm1-front-v3.webp"
+const INSIDE = "/smell-monitor/osm1-inside-v3.webp"
 const ASSEMBLY = "/smell-monitor/assembly-mono.gif"
-
-const SEQ = Array.from(
-  { length: 30 },
-  (_, i) => `/smell-monitor/seq/osm1-explode-${String(i).padStart(2, "0")}.webp`
-)
 
 const ACCENT = "#356b43"
 
@@ -49,259 +40,6 @@ function CornerMarks() {
       <span aria-hidden className="pointer-events-none absolute bottom-0 left-0 h-3 w-3 border-b border-l border-foreground/30" />
       <span aria-hidden className="pointer-events-none absolute bottom-0 right-0 h-3 w-3 border-b border-r border-foreground/30" />
     </>
-  )
-}
-
-function ExplodedViewer({ onExpand }: { onExpand: (frame: number) => void }) {
-  const stageRef = useRef<HTMLDivElement>(null)
-  const rafRef = useRef<number | null>(null)
-  const frameRef = useRef(0)
-  const playingRef = useRef(false)
-  const [frame, setFrame] = useState(0)
-  const [playing, setPlaying] = useState(false)
-  const [reduced, setReduced] = useState(false)
-
-  const showFrame = (next: number) => {
-    const clamped = Math.max(0, Math.min(SEQ.length - 1, next))
-    if (clamped !== frameRef.current) {
-      frameRef.current = clamped
-      setFrame(clamped)
-    }
-  }
-
-  const stopPlayback = () => {
-    playingRef.current = false
-    setPlaying(false)
-    if (rafRef.current !== null) {
-      cancelAnimationFrame(rafRef.current)
-      rafRef.current = null
-    }
-  }
-
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)")
-    setReduced(media.matches)
-    const onChange = () => setReduced(media.matches)
-    media.addEventListener?.("change", onChange)
-    return () => media.removeEventListener?.("change", onChange)
-  }, [])
-
-  useEffect(() => {
-    const el = stageRef.current
-    if (!el || reduced) return
-    let started = false
-    const preload = () => {
-      if (started) return
-      started = true
-      SEQ.forEach((src) => {
-        const img = new window.Image()
-        img.src = src
-      })
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          preload()
-          observer.disconnect()
-        }
-      },
-      { rootMargin: "900px 0px" }
-    )
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [reduced])
-
-  useEffect(() => {
-    if (reduced) return
-    let ticking = false
-    const update = () => {
-      ticking = false
-      const el = stageRef.current
-      if (!el) return
-      const rect = el.getBoundingClientRect()
-      const scrollable = Math.max(1, el.offsetHeight - window.innerHeight)
-      const progress = Math.max(0, Math.min(1, (64 - rect.top) / scrollable))
-      showFrame(Math.round(progress * (SEQ.length - 1)))
-    }
-    const onScroll = () => {
-      if (playingRef.current) stopPlayback()
-      if (!ticking) {
-        ticking = true
-        requestAnimationFrame(update)
-      }
-    }
-    window.addEventListener("scroll", onScroll, { passive: true })
-    window.addEventListener("resize", update)
-    update()
-    return () => {
-      window.removeEventListener("scroll", onScroll)
-      window.removeEventListener("resize", update)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reduced])
-
-  useEffect(() => {
-    return () => {
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
-    }
-  }, [])
-
-  const togglePlay = () => {
-    if (reduced) return
-    if (playingRef.current) {
-      stopPlayback()
-      return
-    }
-    const from = frameRef.current >= SEQ.length - 1 ? 0 : frameRef.current
-    showFrame(from)
-    playingRef.current = true
-    setPlaying(true)
-    const start = performance.now()
-    const duration = 2600
-    const step = (now: number) => {
-      if (!playingRef.current) return
-      const p = Math.min(1, (now - start) / duration)
-      const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2
-      showFrame(Math.round(from + (SEQ.length - 1 - from) * eased))
-      if (p < 1) {
-        rafRef.current = requestAnimationFrame(step)
-      } else {
-        playingRef.current = false
-        setPlaying(false)
-        rafRef.current = null
-      }
-    }
-    rafRef.current = requestAnimationFrame(step)
-  }
-
-  const phase =
-    frame < 5
-      ? "Sealed"
-      : frame < 14
-        ? "Lid released · modules lifting"
-        : frame < 23
-          ? "Carriers fanning open"
-          : "Exploded assembly"
-
-  const progress = (frame / (SEQ.length - 1)) * 100
-
-  return (
-    <div
-      ref={stageRef}
-      className={reduced ? "relative" : "relative h-[190vh] sm:h-[210vh]"}
-    >
-      <div className="sticky top-16 z-10 py-4">
-        <div className="relative overflow-hidden border border-foreground/20 bg-[#0d0d0f] text-[#f2eee4]">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-3 py-2 font-mono text-[9px] uppercase tracking-[0.16em] text-white/45 sm:px-4">
-            <span className="flex items-center gap-2">
-              <span className="h-1.5 w-1.5" style={{ backgroundColor: "#9ef0a8" }} />
-              opensmell / OSM-1
-            </span>
-            <span className="hidden sm:inline">{phase}</span>
-            <span className="tabular-nums">
-              {String(frame + 1).padStart(2, "0")} / {SEQ.length}
-            </span>
-          </div>
-
-          <div className="relative h-[min(62svh,700px)] w-full">
-            {reduced ? (
-              <Image
-                src={EXPLODED}
-                alt="Exploded view of the opensmell OSM-1: shell, lid, eight sensor modules, main board, fan and front panel"
-                fill
-                sizes="(max-width: 1280px) 100vw, 1100px"
-                className="object-contain"
-              />
-            ) : (
-              <>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={SEQ[frame]}
-                  alt={`Exploded assembly of the opensmell OSM-1, frame ${frame + 1} of ${SEQ.length}`}
-                  className="absolute inset-0 h-full w-full select-none object-contain"
-                  draggable={false}
-                  decoding="async"
-                  fetchPriority={frame === 0 ? "high" : "auto"}
-                />
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0d0d0f] to-transparent" />
-                <button
-                  type="button"
-                  onClick={() => onExpand(frame)}
-                  className="absolute right-3 top-3 inline-flex items-center gap-2 border border-white/20 bg-black/50 px-3 py-2 font-mono text-[9px] uppercase tracking-[0.14em] text-white/70 backdrop-blur transition-colors hover:border-white/45 hover:text-white"
-                  aria-label="Open the current exploded frame at full size"
-                >
-                  <Maximize2 className="h-3 w-3" />
-                  Inspect
-                </button>
-              </>
-            )}
-          </div>
-
-          <div className="border-t border-white/10 px-3 py-3 sm:px-4">
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={togglePlay}
-                disabled={reduced}
-                className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center border border-white/25 text-white/80 transition-colors hover:border-white/60 hover:text-white disabled:cursor-not-allowed disabled:opacity-40"
-                aria-label={playing ? "Pause the exploded animation" : "Play the exploded animation"}
-              >
-                {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  showFrame(0)
-                  stopPlayback()
-                }}
-                disabled={reduced}
-                className="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center border border-white/15 text-white/45 transition-colors hover:border-white/40 hover:text-white/80 disabled:cursor-not-allowed disabled:opacity-40"
-                aria-label="Reset the exploded animation"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-              </button>
-              <input
-                type="range"
-                min={0}
-                max={SEQ.length - 1}
-                value={frame}
-                disabled={reduced}
-                onChange={(event) => {
-                  stopPlayback()
-                  showFrame(Number(event.target.value))
-                }}
-                aria-label="Exploded assembly timeline"
-                aria-valuetext={`Frame ${frame + 1} of ${SEQ.length}`}
-                className="h-4 w-full cursor-pointer appearance-none bg-transparent [&::-webkit-slider-runnable-track]:h-1 [&::-webkit-slider-runnable-track]:bg-white/15 [&::-webkit-slider-thumb]:mt-[-4px] [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:bg-[#9ef0a8] [&::-moz-range-track]:h-1 [&::-moz-range-track]:bg-white/15 [&::-moz-range-thumb]:h-3 [&::-moz-range-thumb]:w-3 [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-[#9ef0a8] disabled:cursor-not-allowed disabled:opacity-40"
-              />
-              <span className="hidden flex-shrink-0 font-mono text-[8px] uppercase tracking-[0.14em] text-white/35 sm:inline">
-                {reduced ? "reduced motion" : playing ? "playing" : "scroll / drag"}
-              </span>
-            </div>
-            <div className="mt-2 h-px w-full bg-white/10">
-              <div
-                className="h-px bg-[#9ef0a8] transition-[width] duration-75"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[9px] uppercase tracking-[0.15em] text-muted-foreground">
-          <span>Fig. 02 — lid, eight modules, board, fan</span>
-          <span className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => onExpand(SEQ.length - 1)}
-              className="underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
-            >
-              Static exploded view
-            </button>
-            <span className="hidden sm:inline">Real CAD · not to scale</span>
-          </span>
-        </div>
-      </div>
-    </div>
   )
 }
 
@@ -366,7 +104,7 @@ export default function SmellMonitorPage() {
     <div className="min-h-screen overflow-x-clip bg-background text-foreground">
       {zoom && (
         <div
-          className="fixed inset-0 z-[60] flex cursor-zoom-out items-center justify-center bg-black/95 p-4 sm:p-8"
+          className="fixed inset-0 z-[60] flex cursor-zoom-out items-center justify-center bg-[#fbf8f2]/97 p-4 backdrop-blur-sm sm:p-8"
           onClick={() => setZoom(null)}
           role="dialog"
           aria-modal="true"
@@ -376,7 +114,7 @@ export default function SmellMonitorPage() {
             type="button"
             onClick={() => setZoom(null)}
             aria-label="Close full-size view"
-            className="absolute right-4 top-4 z-10 border border-white/20 bg-white/5 p-2 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+            className="absolute right-4 top-4 z-10 border border-foreground/20 bg-background p-2 text-foreground/70 transition-colors hover:border-foreground/40 hover:text-foreground"
           >
             <X className="h-5 w-5" />
           </button>
@@ -385,7 +123,7 @@ export default function SmellMonitorPage() {
             src={zoom.src}
             alt={zoom.alt}
             onClick={(event) => event.stopPropagation()}
-            className="max-h-[88vh] w-auto max-w-full cursor-default object-contain"
+            className="max-h-[88vh] w-auto max-w-full cursor-default border border-foreground/15 bg-white object-contain"
           />
         </div>
       )}
@@ -455,36 +193,15 @@ export default function SmellMonitorPage() {
               </div>
 
               <figure className="relative">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setZoom({
-                      src: HERO,
-                      alt: "opensmell OSM-1 smell monitor, closed, showing its OLED status display, four front buttons and three intake nostrils",
-                    })
-                  }
-                  className="group relative block w-full cursor-zoom-in border border-foreground/15 bg-[#0d0d0f] p-2 text-left sm:p-3"
-                  aria-label="Open the OSM-1 hero render at full size"
-                >
-                  <Image
-                    src={HERO}
-                    alt="opensmell OSM-1 smell monitor, closed, showing its OLED status display, four front buttons and three intake nostrils"
-                    width={1600}
-                    height={1200}
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 52vw"
-                    className="h-auto w-full"
-                  />
-                  <span className="absolute left-4 top-4 font-mono text-[9px] uppercase tracking-[0.16em] text-white/50">
-                    OSM-1 / pilot
-                  </span>
-                  <span className="absolute bottom-4 right-4 inline-flex items-center gap-2 border border-white/15 bg-black/40 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-white/60 opacity-0 backdrop-blur transition-opacity group-hover:opacity-100">
-                    <Maximize2 className="h-3 w-3" />
-                    Inspect
-                  </span>
-                </button>
+                <Osm1Viewer
+                  variant="hero"
+                  poster={FRONT}
+                  posterAlt="opensmell OSM-1 smell monitor, front panel with sealed OLED status display, four control buttons and three intake nostrils"
+                  className="aspect-[4/3]"
+                />
                 <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
-                  <span>Fig. 01 — SMELL MONITOR, closed</span>
+                  <span>Fig. 01 — SMELL MONITOR / live CAD</span>
+                  <span className="hidden sm:inline">Orbit · zoom · markers</span>
                   <span>122 × 114 × 60 mm</span>
                 </figcaption>
               </figure>
@@ -756,17 +473,16 @@ export default function SmellMonitorPage() {
               </p>
             </div>
 
-            <ExplodedViewer
-              onExpand={(index) =>
-                setZoom({
-                  src: index >= SEQ.length - 1 ? EXPLODED : SEQ[index],
-                  alt:
-                    index >= SEQ.length - 1
-                      ? "Exploded view of the opensmell OSM-1 showing the shell, lid, eight sensor modules, main board, fan and front panel"
-                      : `Exploded assembly of the opensmell OSM-1, frame ${index + 1}`,
-                })
-              }
+            <Osm1Viewer
+              variant="inside"
+              poster={INSIDE}
+              posterAlt="opensmell OSM-1 cavity with the lid off, showing the installed pilot sensor modules, main board and fan"
+              className="mt-10 aspect-[4/5] sm:aspect-[16/10]"
             />
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
+              <span>Fig. 02 — live assembly / cutaway + exploded</span>
+              <span>Click a marker for detail</span>
+            </div>
 
             <div className="mt-12 grid gap-x-10 gap-y-8 border-t border-border pt-8 sm:grid-cols-2 lg:grid-cols-4">
               {[
@@ -797,31 +513,7 @@ export default function SmellMonitorPage() {
               ))}
             </div>
 
-            <figure className="mt-14 grid items-start gap-6 border-t border-border pt-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
-              <button
-                type="button"
-                onClick={() =>
-                  setZoom({
-                    src: INSIDE,
-                    alt: "opensmell OSM-1 cavity with the lid off, showing the real pilot configuration: MQ-135, MQ-136, MiCS-6814 and ZE03-C2H4 modules on the left wall, SCD40 on the right, and the main board below",
-                  })
-                }
-                className="group relative block w-full cursor-zoom-in border border-foreground/15 bg-[#0d0d0f] p-2 text-left"
-                aria-label="Open the installed interior view at full size"
-              >
-                <Image
-                  src={INSIDE}
-                  alt="opensmell OSM-1 cavity with the lid off, showing the real pilot configuration: MQ-135, MQ-136, MiCS-6814 and ZE03-C2H4 modules on the left wall, SCD40 on the right, and the main board below"
-                  width={1600}
-                  height={1200}
-                  sizes="(max-width: 1024px) 100vw, 58vw"
-                  className="h-auto w-full"
-                />
-                <span className="absolute right-3 top-3 inline-flex items-center gap-2 border border-white/15 bg-black/40 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-white/60 backdrop-blur transition-colors group-hover:border-white/40 group-hover:text-white">
-                  <Maximize2 className="h-3 w-3" />
-                  Inspect
-                </span>
-              </button>
+            <figure className="mt-14 grid items-start gap-8 border-t border-border pt-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-12">
               <figcaption className="lg:pt-2">
                 <div className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
                   Fig. 03 — installed, lid off
@@ -836,10 +528,49 @@ export default function SmellMonitorPage() {
                   channel — the real pose from the module standard, not a flat
                   carrier approximation.
                 </p>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                  The live model above is the same assembly: the shell is cut at
+                  the front wall, the lid lifts, the modules leave their sockets
+                  vertically, and the fan slides out of its bore.
+                </p>
                 <p className="mt-3 font-mono text-[9px] uppercase leading-relaxed tracking-[0.14em] text-muted-foreground/80">
-                  Real vendor sensor envelopes · KiCad board export
+                  Real vendor sensor envelopes · KiCad board export · live GLB
                 </p>
               </figcaption>
+
+              <div className="border border-foreground/15 bg-card">
+                <div className="flex items-center justify-between gap-4 border-b border-border px-4 py-3 font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
+                  <span>Pilot configuration</span>
+                  <span className="text-foreground/70">5 installed / 8 slots</span>
+                </div>
+                <ul className="divide-y divide-border">
+                  {[
+                    ["MQ-135", "VOC / process off-gas", "left wall"],
+                    ["MQ-136", "H₂S", "left wall"],
+                    ["MiCS-6814", "NO₂ · CO · VOC", "left wall"],
+                    ["ZE03-C2H4", "C₂H₄ / ethylene", "left wall"],
+                    ["SCD40", "CO₂ / true NDIR", "right wall · station 24"],
+                  ].map(([sensor, role, wall]) => (
+                    <li key={sensor} className="flex items-start justify-between gap-4 px-4 py-3">
+                      <div className="min-w-0">
+                        <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-foreground">
+                          {sensor}
+                        </div>
+                        <div className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
+                          {role}
+                        </div>
+                      </div>
+                      <div className="whitespace-nowrap pt-0.5 font-mono text-[8px] uppercase tracking-[0.1em] text-muted-foreground/70">
+                        {wall}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+                <div className="border-t border-border px-4 py-3 text-[11px] leading-relaxed text-muted-foreground">
+                  Plus the on-board SHT31 temperature and humidity reference. Three
+                  slots stay open for your chemistry.
+                </div>
+              </div>
             </figure>
           </div>
         </section>
@@ -857,18 +588,18 @@ export default function SmellMonitorPage() {
                       alt: "opensmell OSM-1 front panel close-up with the sealed OLED status display, four control buttons, sealed UI harness grommet and three intake nostrils",
                     })
                   }
-                  className="group relative block w-full cursor-zoom-in border border-foreground/15 bg-[#0d0d0f] p-2 text-left"
+                  className="group relative block w-full cursor-zoom-in border border-foreground/15 bg-[#f7f2e8] p-2 text-left sm:p-3"
                   aria-label="Open the front panel render at full size"
                 >
                   <Image
                     src={FRONT}
                     alt="opensmell OSM-1 front panel close-up with the sealed OLED status display, four control buttons, sealed UI harness grommet and three intake nostrils"
-                    width={1600}
-                    height={1000}
+                    width={640}
+                    height={640}
                     sizes="(max-width: 1024px) 100vw, 52vw"
                     className="h-auto w-full"
                   />
-                  <span className="absolute right-3 top-3 inline-flex items-center gap-2 border border-white/15 bg-black/40 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-white/60 backdrop-blur transition-colors group-hover:border-white/40 group-hover:text-white">
+                  <span className="absolute right-3 top-3 inline-flex items-center gap-2 border border-foreground/20 bg-background/75 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-foreground/60 backdrop-blur transition-colors group-hover:border-foreground/40 group-hover:text-foreground">
                     <Maximize2 className="h-3 w-3" />
                     Inspect
                   </span>
